@@ -13,7 +13,7 @@
   const DEFAULT_PIN = '0000';
   const PIN_MIN_LEN = 4;
   const PIN_MAX_LEN = 12;
-  const APP_VERSION = '1.1.1';
+  const APP_VERSION = '1.1.2';
   const TEST = !!window.__GH_TEST__;
   const MAX_SYNC_MS = 20000;
 
@@ -27,6 +27,15 @@
   const SOURCES = ['개별', '에어비앤비', '기타'];
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
   const OPERATOR_PRESETS = ['사장님', '엘레나'];
+
+  /* ---------- 0-1. 내장 일정 (앱에 미리 넣어 두는 예약) ----------
+     • 앱 자체에 확정 예약을 넣어 두면, 각 기기에서 앱을 열 때 한 번만 자동으로 추가됩니다.
+     • 각 기기에서 '한 번만' 추가되고(state.appliedSeeds 에 기록), 지운 뒤에는 다시 생기지 않습니다.
+     • 기존 예약은 지우거나 고치지 않고 더하기만 합니다.
+     • 같은 하우스·예약자·입실일·퇴실일 예약이 이미 있으면 중복으로 넣지 않습니다.
+     • ⚠ 이 파일은 GitHub 공개 저장소에 올라갑니다. 손님 이름·연락처 같은 개인정보는
+       사장님이 공개해도 된다고 한 경우에만 넣고, 아니면 파일(JSON)로 기기에 더해 주세요. */
+  const SEED_BOOKINGS = [];
 
   /* ---------- 1. 유틸 ---------- */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -71,6 +80,7 @@
     return {
       v: 1,
       bookings: [],
+      appliedSeeds: [],
       settings: { operator: '사장님', currency: 'PHP' },
       security: { pinHash: hashPin(DEFAULT_PIN), pinUpdatedAt: 0 },
       sync: { url: '', code: '', enabled: false, lastSync: null },
@@ -135,12 +145,45 @@
     const base = defaultState();
     state = Object.assign(base, raw);
     state.bookings = (raw.bookings || []).map(normalizeBooking);
+    state.appliedSeeds = Array.isArray(raw.appliedSeeds) ? raw.appliedSeeds.slice() : [];
     state.settings = Object.assign(base.settings, raw.settings || {});
     state.sync = Object.assign(base.sync, raw.sync || {});
     state.security = Object.assign({ pinHash: hashPin(DEFAULT_PIN), pinUpdatedAt: 0 }, raw.security || {});
     if (!state.security.pinHash) state.security.pinHash = hashPin(DEFAULT_PIN);
     if (!num(state.security.pinUpdatedAt)) state.security.pinUpdatedAt = 0;
     if (!state.settings.operator) state.settings.operator = '사장님';
+  }
+
+  /* 내장 일정(SEED_BOOKINGS)을 이 기기에 한 번만 더합니다. 기존 예약은 건드리지 않습니다. */
+  function applySeedBookings() {
+    if (!SEED_BOOKINGS.length) return 0;
+    const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds.slice() : [];
+    const now = Date.now();
+    let added = 0;
+    SEED_BOOKINGS.forEach((s) => {
+      if (applied.indexOf(s.id) >= 0) return;   // 이미 이 기기에 넣은 일정
+      const dup = state.bookings.some((b) => b && (
+        b.id === s.id ||
+        (!b.deleted && b.house === s.house && b.guestName === s.guestName &&
+         b.checkIn === s.checkIn && b.checkOut === s.checkOut)
+      ));
+      if (!dup) {
+        const b = normalizeBooking(s);
+        b.createdBy = b.createdBy || '사장님';
+        b.createdAt = b.createdAt || now;
+        b.updatedBy = b.updatedBy || b.createdBy;
+        b.updatedAt = b.updatedAt || now;
+        state.bookings.push(b);
+        added++;
+      }
+      applied.push(s.id);
+    });
+    if (applied.length !== (state.appliedSeeds || []).length) {
+      state.appliedSeeds = applied;
+      saveLocal();
+      if (state.sync && state.sync.enabled) scheduleSync();
+    }
+    return added;
   }
 
   function saveLocal() {
@@ -1148,8 +1191,10 @@
         '<div class="data-row">' +
           '<button type="button" class="btn sm" data-action="export-json">JSON 내보내기</button>' +
           '<button type="button" class="btn sm" data-action="import-json">JSON 가져오기</button>' +
+          '<button type="button" class="btn sm" data-action="merge-json">JSON 합치기</button>' +
           '<button type="button" class="btn sm ghost" data-action="save-sample">샘플 데이터 넣기</button>' +
         '</div>' +
+        '<div class="tiny muted" style="margin-top:6px">JSON 합치기는 지금 예약을 그대로 두고 파일에 든 예약만 더합니다. (같은 예약은 건너뜀)</div>' +
         '<div class="danger-zone">' +
           '<button type="button" class="btn sm danger" data-action="reset-all">전체 초기화</button>' +
           '<div class="tiny muted" style="margin-top:6px">전체 초기화는 이 기기의 예약을 모두 지웁니다. 먼저 JSON으로 백업해 주세요.</div>' +
@@ -1661,6 +1706,7 @@
     state.settings.operator = op;
     state.sync = sync;
     state.security = security;
+    state.appliedSeeds = SEED_BOOKINGS.map((s) => s.id);   // 초기화한 뒤 내장 일정이 되살아나지 않게 합니다
     save(false);
     renderAll();
     toast('모든 예약을 지웠습니다. 깨끗한 상태에서 시작합니다.');
@@ -1684,6 +1730,34 @@
     }
     return data;
   }
+  function mergeJSON(text) {
+    let raw;
+    try { raw = JSON.parse(text); } catch (e) { toast('JSON 파일을 읽을 수 없습니다.', 'err'); return { ok: false }; }
+    const list = Array.isArray(raw) ? raw : (raw && raw.bookings);
+    if (!Array.isArray(list)) { toast('예약 목록이 없는 파일입니다.', 'err'); return { ok: false }; }
+    const items = list.map(normalizeBooking).filter((b) => b.checkIn && b.checkOut);
+    const before = state.bookings.length;
+    let added = 0;
+    items.forEach((b) => {
+      const dup = state.bookings.some((x) => x && (
+        x.id === b.id ||
+        (!x.deleted && x.house === b.house && x.guestName === b.guestName &&
+         x.checkIn === b.checkIn && x.checkOut === b.checkOut)
+      ));
+      if (dup) return;
+      b.createdBy = b.createdBy || state.settings.operator;
+      b.updatedBy = state.settings.operator;
+      b.updatedAt = Date.now();
+      state.bookings.push(b);
+      added++;
+    });
+    const skipped = items.length - added;
+    save();
+    renderAll();
+    toast(added + '건을 더했습니다. (기존 ' + before + '건 그대로' + (skipped ? ' · 이미 있는 ' + skipped + '건은 건너뜀' : '') + ')');
+    return { ok: true, added: added, skipped: skipped };
+  }
+
   function importJSON(text) {
     let raw;
     try { raw = JSON.parse(text); } catch (e) { toast('JSON 파일을 읽을 수 없습니다.', 'err'); return { ok: false }; }
@@ -1991,6 +2065,7 @@
         }
         case 'export-json': exportJSON(); break;
         case 'import-json': { const f = $('#importFile'); if (f) f.click(); break; }
+        case 'merge-json': { const f = $('#mergeFile'); if (f) f.click(); break; }
         default: break;
       }
     });
@@ -2005,6 +2080,14 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => { importJSON(String(reader.result || '')); };
+        reader.readAsText(file);
+        t.value = '';
+      }
+      else if (t.id === 'mergeFile') {
+        const file = t.files && t.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { mergeJSON(String(reader.result || '')); };
         reader.readAsText(file);
         t.value = '';
       }
@@ -2104,6 +2187,7 @@
 
   function init() {
     loadLocal();
+    applySeedBookings();
     buildMobileTabs();
     wireEvents();
 
@@ -2140,7 +2224,8 @@
     isOccupied, conflictFor, turnoverFor, eventsOn, threeRoomSummary, availableHouses,
     depositStatus, depositReceiveNeeded, depositRefundNeeded,
     buildGuestMessage, addBooking, updateBooking, removeBooking, markDeposit,
-    setOperator, loadSample, resetAll, exportJSON, importJSON,
+    setOperator, loadSample, resetAll, exportJSON, importJSON, mergeJSON,
+    SEED_BOOKINGS, applySeedBookings,
     syncNow, syncEndpoint, setSyncStatus, mergeBookings,
     renderAll, switchView, openBookingForm, openOperatorSheet,
     lockNow, unlockApp, attemptUnlock, changePin, isDefaultPin, hashPin, hasValidSession,

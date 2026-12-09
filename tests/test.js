@@ -72,6 +72,8 @@ async function testAsync(name, fn) {
 }
 
 /* ---------- DOM 하네스 ---------- */
+const SEED_IDS = ['seed-20270414-kimjinju-a'];
+
 function makeDom(preload, opts) {
   const o = opts || {};
   const html = INDEX.replace(/<script src="\.\/app\.js"><\/script>/, '');
@@ -94,7 +96,17 @@ function makeDom(preload, opts) {
     configurable: true,
     value: { writeText: (t) => { clipboard.text = String(t); return Promise.resolve(); } }
   });
-  if (preload) w.localStorage.setItem('oraholic-guesthouse-v1', preload);
+  if (o.noSeed) {
+    // 내장 일정이 이미 처리된 기기처럼 시작합니다(기존 테스트의 기준 상태를 그대로 유지).
+    const base = { v: 1, bookings: [], appliedSeeds: SEED_IDS.slice(), settings: { operator: '사장님', currency: 'PHP' } };
+    if (preload) {
+      const p = JSON.parse(preload) || {};
+      if (Array.isArray(p.bookings)) base.bookings = p.bookings;
+      if (p.security) base.security = p.security;
+      if (Array.isArray(p.appliedSeeds)) base.appliedSeeds = p.appliedSeeds;
+    }
+    w.localStorage.setItem('oraholic-guesthouse-v1', JSON.stringify(base));
+  } else if (preload) w.localStorage.setItem('oraholic-guesthouse-v1', preload);
   if (o.preAuth) {
     const store = o.preAuthStore === 'session' ? w.sessionStorage : w.localStorage;
     store.setItem('oraholic-guesthouse-auth-v1', o.preAuth);
@@ -120,7 +132,7 @@ function setVal(w, el, v, type) {
 }
 
 /* ---------- 공통 날짜 ---------- */
-const ctx = makeDom();
+const ctx = makeDom(null, { noSeed: true });
 const GH = ctx.w.__GH;
 const TODAY = GH.today();
 const now = new Date();
@@ -690,7 +702,7 @@ test('동기화에 성공하면 공동 운영 상태와 상대 예약이 들어�
 });
 
 test('동기화가 실패하면 오류 상태로 두고 로컬 저장을 지킨다', async () => {
-  const ctx5 = makeDom();
+  const ctx5 = makeDom(null, { noSeed: true });
   const w = ctx5.w;
   const g = w.__GH;
   g.addBooking({ house: 'A', guestName: '로컬 손님', checkIn: '2026-12-05', checkOut: '2026-12-07' });
@@ -1018,7 +1030,7 @@ test('잠긴 동안에는 예약 데이터가 그려지지 않는다', () => {
   const preload = JSON.stringify({
     bookings: [{ id: 'secret-1', house: 'A', guestName: '숨은손님', checkIn: '2026-12-01', checkOut: '2026-12-03' }]
   });
-  const L = makeDom(preload, { locked: true });
+  const L = makeDom(preload, { locked: true, noSeed: true });
   eq(L.w.__GH.state.bookings.length, 1, '데이터는 읽혀 있어도');
   eq(L.$('#viewCalendar').innerHTML, '', '캘린더는 비어 있어야 합니다');
   eq(L.$('#viewBookings').innerHTML, '', '예약 화면은 비어 있어야 합니다');
@@ -1198,6 +1210,153 @@ test('상대 기기가 바꾼 비밀번호를 동기화로 받는다', async () 
   fire(L.w, L.$('#lockForm'), 'submit');
   eq(g.locked, false, '받은 새 비밀번호로 열려야 합니다');
   g.state.sync.enabled = false;
+  L.dom.window.close();
+});
+
+/* ---------- 내장 일정(SEED_BOOKINGS) + JSON 합치기 ---------- */
+
+const LS = 'oraholic-guesthouse-v1';
+const SAMPLE_SEED = {
+  id: 'seed-test-a',
+  house: 'A', source: '개별', guestName: '테스트손님', phone: '010-0000-0000',
+  guestNames: '테스트손님, 동반1, 동반2',
+  checkIn: '2027-04-14', checkInTime: '15:00', checkOut: '2027-04-20', checkOutTime: '11:00',
+  baseGuests: 3, extraGuests: 0,
+  addons: { ate: true, ateNote: '무료 제공', ateName: '', babysitter: false, babysitterNote: '', tutor: false, tutorNote: '' },
+  mattress: 1, totalAmount: 1800000,
+  note: '테스트', createdBy: '사장님'
+};
+
+function dumpState(L) {
+  return L.w.localStorage.getItem(LS);
+}
+function preloadWith(bookings) {
+  return JSON.stringify({ v: 1, bookings: bookings, appliedSeeds: [], settings: { operator: '사장님', currency: 'PHP' } });
+}
+
+test('내장 일정: 기본은 비어 있고, 넣어 두면 기기에 한 번만 추가된다', () => {
+  eq(GH.SEED_BOOKINGS.length, 0, '공개 저장소에 손님 개인정보를 기본으로 넣지 않습니다');
+  const L = makeDom();
+  const g = L.w.__GH;
+  eq(g.state.bookings.length, 0, '처음에는 예약이 없습니다');
+  g.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  eq(g.applySeedBookings(), 1, '한 건이 추가되어야 합니다');
+  eq(g.applySeedBookings(), 0, '두 번째 호출에서는 또 넣지 않습니다');
+  eq(g.state.bookings.filter((b) => b.id === 'seed-test-a').length, 1, '중복 없이 한 건');
+  eq(g.state.appliedSeeds.indexOf('seed-test-a') >= 0, true, '적용 기록이 남아야 합니다');
+  L.dom.window.close();
+});
+
+test('내장 일정: 기존 예약은 그대로 두고 한 건만 더한다', () => {
+  const L = makeDom();
+  const g = L.w.__GH;
+  g.addBooking({ house: 'B', guestName: '박희숙', checkIn: '2027-02-04', checkOut: '2027-02-28', totalAmount: 2000000 });
+  g.addBooking({ house: 'C', guestName: '이소영', checkIn: '2027-01-17', checkOut: '2027-02-15' });
+  g.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g.applySeedBookings();
+  eq(g.state.bookings.length, 3, '기존 2건 + 내장 1건');
+  eq(g.state.bookings.filter((b) => b.guestName === '박희숙').length, 1, '기존 예약 보존');
+  const kept = g.state.bookings.filter((b) => b.guestName === '박희숙')[0];
+  eq(kept.totalAmount, 2000000, '기존 금액 보존');
+  L.dom.window.close();
+});
+
+test('내장 일정: 같은 예약이 이미 있으면 중복으로 넣지 않는다', () => {
+  const pre = preloadWith([
+    { id: 'manual-kim', house: 'A', guestName: '테스트손님', checkIn: '2027-04-14', checkOut: '2027-04-20' }
+  ]);
+  const L = makeDom(pre);
+  const g = L.w.__GH;
+  g.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g.applySeedBookings();
+  const same = g.state.bookings.filter((b) => b.house === 'A' && b.guestName === '테스트손님' && b.checkIn === '2027-04-14');
+  eq(same.length, 1, '같은 예약은 한 건만 남아야 합니다');
+  eq(same[0].id, 'manual-kim', '이미 입력한 예약을 그대로 둡니다');
+  L.dom.window.close();
+});
+
+test('내장 일정: 지운 뒤에는 다시 열어도 되살아나지 않는다', () => {
+  const first = makeDom();
+  const g1 = first.w.__GH;
+  g1.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g1.applySeedBookings();
+  g1.removeBooking('seed-test-a');
+  eq(g1.state.bookings.filter((b) => b.id === 'seed-test-a' && !b.deleted).length, 0, '삭제되어야 합니다');
+  const saved = dumpState(first);
+  first.dom.window.close();
+
+  const second = makeDom(saved);
+  const g2 = second.w.__GH;
+  g2.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g2.applySeedBookings();
+  eq(g2.state.bookings.filter((b) => b.id === 'seed-test-a' && !b.deleted).length, 0, '다시 열어도 되살아나지 않아야 합니다');
+  second.dom.window.close();
+});
+
+test('내장 일정: 전체 초기화 뒤에도 되살아나지 않는다', () => {
+  const first = makeDom();
+  const g1 = first.w.__GH;
+  g1.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g1.applySeedBookings();
+  g1.resetAll();
+  eq(g1.state.bookings.length, 0, '초기화 직후 비어 있어야 합니다');
+  const saved = dumpState(first);
+  first.dom.window.close();
+  const second = makeDom(saved);
+  const g2 = second.w.__GH;
+  g2.SEED_BOOKINGS.push(Object.assign({}, SAMPLE_SEED));
+  g2.applySeedBookings();
+  eq(g2.state.bookings.length, 0, '초기화한 기기에서는 되살아나지 않아야 합니다');
+  second.dom.window.close();
+});
+
+test('JSON 합치기: 기존 예약을 지우지 않고 파일의 예약만 더한다', () => {
+  const L = makeDom(null, { noSeed: true });
+  const g = L.w.__GH;
+  g.addBooking({ house: 'B', guestName: '기존손님', checkIn: '2027-02-04', checkOut: '2027-02-28', totalAmount: 2000000 });
+  const file = JSON.stringify({ app: 'oraholic-guesthouse', v: 1, bookings: [SAMPLE_SEED] });
+  const res = g.mergeJSON(file);
+  eq(res.ok, true, '합치기 성공');
+  eq(res.added, 1, '한 건 추가');
+  eq(g.state.bookings.length, 2, '기존 1건 + 새 1건');
+  eq(g.state.bookings.filter((b) => b.guestName === '기존손님').length, 1, '기존 예약 보존');
+  const nb = g.state.bookings.filter((b) => b.id === 'seed-test-a')[0];
+  assert(nb, '새 예약이 들어와야 합니다');
+  eq(nb.totalAmount, 1800000, '금액');
+  eq(nb.addons.ate, true, '아떼');
+  L.dom.window.close();
+});
+
+test('JSON 합치기: 같은 예약은 두 번 더하지 않는다', () => {
+  const L = makeDom(null, { noSeed: true });
+  const g = L.w.__GH;
+  const file = JSON.stringify({ bookings: [SAMPLE_SEED] });
+  g.mergeJSON(file);
+  const res = g.mergeJSON(file);
+  eq(res.added, 0, '두 번째는 추가 없음');
+  eq(res.skipped, 1, '이미 있는 1건은 건너뜀');
+  eq(g.state.bookings.length, 1, '한 건만');
+  L.dom.window.close();
+});
+
+test('JSON 합치기: 예약 목록이 없는 파일은 거절한다', () => {
+  const L = makeDom(null, { noSeed: true });
+  const g = L.w.__GH;
+  g.addBooking({ house: 'B', guestName: '기존손님', checkIn: '2027-02-04', checkOut: '2027-02-28' });
+  const res = g.mergeJSON('{"hello":"world"}');
+  eq(res.ok, false, '거절해야 합니다');
+  eq(g.state.bookings.length, 1, '기존 예약은 그대로');
+  L.dom.window.close();
+});
+
+test('설정 화면에 JSON 합치기 버튼이 있다', () => {
+  const L = makeDom(null, { noSeed: true });
+  const g = L.w.__GH;
+  g.switchView('settings');
+  const btn = L.$('[data-action="merge-json"]');
+  assert(btn, 'JSON 합치기 버튼이 없습니다');
+  includes(btn.textContent, '합치기');
+  assert(L.$('#mergeFile'), '합치기 파일 입력이 없습니다');
   L.dom.window.close();
 });
 

@@ -420,7 +420,7 @@
       </div>
     </div>
     <div class="chips" id="chips">
-      <button type="button" class="chip active" data-cat="all">전체 32</button>
+      <button type="button" class="chip active" data-cat="all">전체 33</button>
       <button type="button" class="chip" data-cat="beach">🌊 비치라인</button>
       <button type="button" class="chip" data-cat="seafood">🦀 시푸드·크랩</button>
       <button type="button" class="chip" data-cat="local">🍢 현지 로컬</button>
@@ -1080,18 +1080,14 @@ function renderMarkers() {
 }
 
 function googleMapUrl(place) {
-  if (place.cat === "home") {
-    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
-  }
-  const cleanName = place.name.replace(/\s*\([^)]*\)/g, "").trim();
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanName + " Mactan Lapu-Lapu Cebu")}`;
+  return `https://maps.google.com/maps?q=${place.lat},${place.lng}`;
 }
 
 function dirUrl(place) {
   if (place.cat === "home") {
-    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
+    return `https://maps.google.com/maps?q=${place.lat},${place.lng}`;
   }
-  return `https://www.google.com/maps/dir/?api=1&origin=10.28179,123.98061&destination=${place.lat},${place.lng}`;
+  return `https://maps.google.com/maps?saddr=10.28179,123.98061&daddr=${place.lat},${place.lng}`;
 }
 
 function infoUrl(place) {

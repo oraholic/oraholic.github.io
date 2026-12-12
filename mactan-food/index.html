@@ -420,7 +420,7 @@
       </div>
     </div>
     <div class="chips" id="chips">
-      <button type="button" class="chip active" data-cat="all">전체 17</button>
+      <button type="button" class="chip active" data-cat="all">전체 26</button>
       <button type="button" class="chip" data-cat="beach">🌊 비치라인</button>
       <button type="button" class="chip" data-cat="seafood">🦀 시푸드·크랩</button>
       <button type="button" class="chip" data-cat="local">🍢 현지 로컬</button>
@@ -589,6 +589,23 @@ const PLACES = [
     mapUrl: "https://maps.google.com/?cid=16503454827646572688",
     menuUrl: "https://www.google.com/maps/search/Choobi+Choobi+Mactan+menu/@10.3077875,124.0141944,17z"
   },
+  {
+    id: "morning-glory",
+    cat: "seafood",
+    name: "모닝글로리 (Morning Glory Grill)",
+    shortName: "모닝글로리",
+    area: "푼타엔가뇨 (모벤픽 근처)",
+    lat: 10.3116943,
+    lng: 124.023066,
+    rating: 4.8,
+    reviews: 5619,
+    hours: "매일 11:00 ~ 21:30",
+    price: "1인 ₱500~1,000",
+    menus: ["모닝플래터(시푸드)", "치즈 가리비 구이", "파인애플 볶음밥", "모닝글로리 볶음"],
+    note: "실내 분위기 좋고 한국인 입맛에 딱 맞는 아시아 퓨전·그릴 맛집! 무료 픽업 서비스도 자주 이용해요.",
+    mapUrl: "https://www.google.com/maps/place/%EB%AA%A8%EB%8B%9D%EA%B8%80%EB%A1%9C%EB%A6%AC/@10.3116943,124.023066,17z",
+    menuUrl: "https://www.google.com/maps/search/Morning+Glory+Grill+Mactan+menu/@10.3116943,124.023066,17z"
+  },
   // 3. 현지인 로컬 맛집
   {
     id: "deep-zilog",
@@ -692,6 +709,57 @@ const PLACES = [
     mapUrl: "https://www.google.com/maps/place/Mactan+Alfresco/@10.3085107,124.0114614,17z",
     menuUrl: "https://www.google.com/maps/place/Mactan+Alfresco/@10.3085107,124.0114614,17z"
   },
+  {
+    id: "mang-inasal",
+    cat: "local",
+    name: "망이나살 마리바고 (Mang Inasal)",
+    shortName: "망이나살",
+    area: "마리바고 (가이사노 그랜드몰 인근)",
+    lat: 10.2842262,
+    lng: 123.9946466,
+    rating: 3.1,
+    reviews: 78,
+    hours: "매일 10:00 ~ 21:00",
+    price: "1인 ₱150~300",
+    menus: ["치킨 이나살(Pecho/Paa)", "언리 라이스(무제한 밥)", "포크 시시그", "할로할로"],
+    note: "필리핀 국민 숯불 치킨 바비큐 체인! 짭조름한 치킨에 무제한 밥을 곁들이기 좋고, LG가든워크·마리나몰에도 지점이 있어요.",
+    mapUrl: "https://www.google.com/maps/place/Mang+Inasal+Maribago/@10.2842262,123.9946466,17z",
+    menuUrl: "https://www.google.com/maps/search/Mang+Inasal+menu/@10.2842262,123.9946466,17z"
+  },
+  {
+    id: "7107-restaurant",
+    cat: "local",
+    name: "7107 레스토랑 (7107 Restaurant)",
+    shortName: "7107 레스토랑",
+    area: "마리바고 (킹스파 1층)",
+    lat: 10.2953101,
+    lng: 123.9987022,
+    rating: 4.9,
+    reviews: 5172,
+    hours: "매일 11:00 ~ 21:00",
+    price: "1인 ₱500~1,000",
+    menus: ["스파이시 크림 파스타", "깍두기 볶음밥", "모닝글로리", "오징어튀김 떡볶이"],
+    note: "리뷰 5천 개 넘는 필리핀×한국 퓨전 인기 맛집! 한국인 입맛에 딱 맞고 깔끔해 아이와 가기 좋아요.",
+    mapUrl: "https://www.google.com/maps/place/7107+Restaurant/@10.2953101,123.9987022,17z",
+    menuUrl: "https://www.google.com/maps/search/7107+Restaurant+Mactan+menu/@10.2953101,123.9987022,17z"
+  },
+  {
+    id: "red-house",
+    cat: "local",
+    name: "레드하우스 샤브샤브 (Red House)",
+    shortName: "레드하우스",
+    area: "막탄 뉴타운 LG가든 2층",
+    lat: 10.3074027,
+    lng: 124.0094858,
+    rating: 4.1,
+    reviews: 53,
+    hours: "매일 11:00 ~ 23:00",
+    price: "1인 ₱800~1,500",
+    menus: ["대만식 샤브샤브(반반 육수)", "소고기·해산물 세트", "수제 어묵·완자", "볶음밥"],
+    note: "따뜻한 국물과 야채가 당길 때 딱 좋은 막탄 대표 샤브샤브 맛집! 시티타임스퀘어에도 지점이 있어요.",
+    mapUrl: "https://www.google.com/maps/place/Red+House+Taiwan+Shabu-Shabu+LG+GARDEN+2F/@10.3074027,124.0094858,17z",
+    menuUrl: "https://www.google.com/maps/search/Red+House+Taiwan+Shabu-Shabu+Mactan+menu/@10.3074027,124.0094858,17z"
+  },
   // 4. 한식 · 브런치 카페
   {
     id: "88-korean",
@@ -760,6 +828,108 @@ const PLACES = [
     note: "넓은 테이블과 빵빵한 와이파이 덕분에 한달살기 엄마들의 브런치·재택근무 아지트로 유명한 곳이에요.",
     mapUrl: "https://www.google.com/maps/place/Cafe+Soom/@10.2938295,123.9982891,17z",
     menuUrl: "https://www.google.com/maps/place/Cafe+Soom/@10.2938295,123.9982891,17z"
+  },
+  {
+    id: "naksiter",
+    cat: "korean",
+    name: "막탄 낚시터 (무제한 삼겹살)",
+    shortName: "낚시터",
+    area: "마리바고 · 숭(Soong)",
+    lat: 10.298033,
+    lng: 124.000479,
+    rating: 4.0,
+    reviews: 186,
+    hours: "매일 10:00 ~ 02:00",
+    price: "1인 ₱399 무제한",
+    menus: ["무제한 삼겹살", "김치찌개", "무료 낚시 체험", "오리구이·장어"],
+    note: "수상 식당에서 낚시(잡은 물고기는 방생)를 즐기며 무제한 삼겹살을 먹는 이색 맛집! 아이들도 정말 좋아해요.",
+    mapUrl: "https://www.google.com/maps/search/%EB%82%9A%EC%8B%9C%ED%84%B0/@10.298033,124.000479,17z",
+    menuUrl: "https://www.google.com/maps/search/%EC%84%B8%EB%B6%80+%EB%A7%89%ED%83%84+%EB%82%9A%EC%8B%9C%ED%84%B0+%EC%82%BC%EA%B2%B9%EC%82%B4/@10.298033,124.000479,17z"
+  },
+  {
+    id: "samgyeop-salon",
+    cat: "korean",
+    name: "삼겹살롱 (Samgyeop Salon)",
+    shortName: "삼겹살롱",
+    area: "막탄 뉴타운 LG가든워크",
+    lat: 10.307159,
+    lng: 124.0096579,
+    rating: 4.5,
+    reviews: 209,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱500~1,000",
+    menus: ["삼겹살 무한리필(구워주는 곳)", "부침개", "각종 한국 밑반찬", "김치찌개"],
+    note: "직원이 삼겹살을 먹기 좋게 구워 주고 반찬 구성이 깔끔해 아이와 함께 가기 좋은 고깃집입니다.",
+    mapUrl: "https://www.google.com/maps/place/%EC%82%BC%EA%B2%B9%EC%82%B4%EB%A1%B1/@10.307159,124.0096579,17z",
+    menuUrl: "https://www.google.com/maps/place/%EC%82%BC%EA%B2%B9%EC%82%B4%EB%A1%B1/@10.307159,124.0096579,17z"
+  },
+  {
+    id: "hwangso-makchang",
+    cat: "korean",
+    name: "황소막창 (Makchang)",
+    shortName: "황소막창",
+    area: "막탄 뉴타운 인근",
+    lat: 10.3039277,
+    lng: 124.0071594,
+    rating: 4.2,
+    reviews: 476,
+    hours: "매일 ~ 04:00 (새벽 영업)",
+    price: "1인 ₱500~1,000",
+    menus: ["소막창·돼지막창", "열무국수", "김치찌개", "삼겹살"],
+    note: "막탄에서 제대로 된 막창·곱창과 시원한 열무국수가 당길 때 찾는 곳! 직원분이 맛있게 구워 줍니다.",
+    mapUrl: "https://www.google.com/maps/place/%ED%99%A9%EC%86%8C%EB%A7%89%EC%B0%BD+Makchang/@10.3039277,124.0071594,17z",
+    menuUrl: "https://www.google.com/maps/place/%ED%99%A9%EC%86%8C%EB%A7%89%EC%B0%BD+Makchang/@10.3039277,124.0071594,17z"
+  },
+  {
+    id: "songjeong",
+    cat: "korean",
+    name: "송정식당",
+    shortName: "송정식당",
+    area: "마리바고 · 숭(Soong)",
+    lat: 10.3043794,
+    lng: 124.0076795,
+    rating: 4.1,
+    reviews: 161,
+    hours: "매일 ~ 21:00",
+    price: "1인 ₱500~1,000",
+    menus: ["부산 돼지국밥", "닭볶음탕", "김치찌개·정식", "집밥 밑반찬"],
+    note: "세부에서 진한 부산식 돼지국밥과 정갈한 집밥 밑반찬이 그리울 때 많이 찾는 한식당이에요.",
+    mapUrl: "https://www.google.com/maps/place/%EC%86%A1%EC%A0%95%EC%8B%9D%EB%8B%B9/@10.3043794,124.0076795,17z",
+    menuUrl: "https://www.google.com/maps/place/%EC%86%A1%EC%A0%95%EC%8B%9D%EB%8B%B9/@10.3043794,124.0076795,17z"
+  },
+  {
+    id: "chungguksong",
+    cat: "korean",
+    name: "중국성 (Chung guk song)",
+    shortName: "중국성",
+    area: "아구스 · 바삭(Basak)",
+    lat: 10.2860926,
+    lng: 123.9700015,
+    rating: 4.6,
+    reviews: 148,
+    hours: "수~월 ~ 21:00 (화요일 휴무)",
+    price: "1인 ₱500~1,000",
+    menus: ["탕수육", "간짜장·고추짜장", "삼선짬뽕", "유린기"],
+    note: "한국에서 먹는 그대로의 중화요리 맛! 짜장면·짬뽕·탕수육이 당길 때 한달살기 가족들이 자주 찾아요.",
+    mapUrl: "https://www.google.com/maps/place/%EC%A4%91%EA%B5%AD%EC%84%B1/@10.2860926,123.9700015,17z",
+    menuUrl: "https://www.google.com/maps/place/%EC%A4%91%EA%B5%AD%EC%84%B1/@10.2860926,123.9700015,17z"
+  },
+  {
+    id: "africa-cafe",
+    cat: "korean",
+    name: "아프리카 카페 레스토랑 (Africa)",
+    shortName: "아프리카",
+    area: "마리곤돈 (M-Oil 주유소 앞)",
+    lat: 10.2744323,
+    lng: 123.9739675,
+    rating: 4.7,
+    reviews: 534,
+    hours: "매일 12:00 ~ 21:00",
+    price: "1인 ₱500~1,000",
+    menus: ["립아이 스테이크", "크림·로제 파스타", "김치볶음밥·불고기", "코코넛 커피"],
+    note: "이국적인 정원 감성의 레스토랑·카페! 현금 결제가 편하고 한국어 가능한 직원이 있어 주문하기 좋아요.",
+    mapUrl: "https://www.google.com/maps/place/Africa+cafe+restaurant/@10.2744323,123.9739675,17z",
+    menuUrl: "https://www.google.com/maps/place/Africa+cafe+restaurant/@10.2744323,123.9739675,17z"
   }
 ];
 

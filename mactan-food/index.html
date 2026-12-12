@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>세부 막탄 맛집 지도 | 오라홀릭 추천</title>
+<meta name="description" content="세부 막탄 비치라인 오션뷰, 시푸드, 현지인 로컬 맛집, 한식당·카페까지! 핀을 누르면 메뉴와 구글 지도 길찾기가 바로 열립니다.">
+<meta property="og:title" content="세부 막탄 맛집 지도 | 오라홀릭">
+<meta property="og:description" content="설치 없이 바로 여는 막탄 맛집 지도! 핀을 누르면 추천 메뉴·영업시간·구글 지도 길찾기를 한 번에 볼 수 있어요.">
+<meta name="theme-color" content="#0E6E6A">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --teal: #0E6E6A;
+    --teal-dark: #094E4B;
+    --teal-soft: #E6F4F3;
+    --bg: #F6F8F9;
+    --card: #FFFFFF;
+    --text: #18222B;
+    --muted: #5C6B77;
+    --border: #E2E8EE;
+    --beach: #0284C7;
+    --seafood: #E11D48;
+    --local: #D97706;
+    --korean: #059669;
+    --home: #0E6E6A;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px 8px;
+    z-index: 1000;
+    flex-shrink: 0;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .view-toggle {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .view-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .view-btn.active {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  /* Filter chips */
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .chip.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* Custom Leaflet markers */
+  .pin-wrap {
+    background: transparent;
+    border: 0;
+  }
+
+  .pin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+    border: 2px solid #fff;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease;
+  }
+
+  .pin-badge.selected {
+    transform: translate(-50%, -50%) scale(1.14);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.35);
+    z-index: 999;
+  }
+
+  .pin-beach { background: var(--beach); }
+  .pin-seafood { background: var(--seafood); }
+  .pin-local { background: var(--local); }
+  .pin-korean { background: var(--korean); }
+  .pin-home { background: var(--home); }
+
+  /* Bottom Sheet Detail Card */
+  .sheet {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.22);
+    border: 1px solid var(--border);
+    padding: 14px 15px 14px;
+    z-index: 900;
+    transform: translateY(120%);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet.open {
+    transform: translateY(0);
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .sheet-cat {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .sheet-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .sheet-close {
+    border: 0;
+    background: var(--bg);
+    color: var(--muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 8px 0 8px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+
+  .rating {
+    font-weight: 700;
+    color: #D97706;
+  }
+
+  .menus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .menu-tag {
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .sheet-note {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #334155;
+    margin: 0 0 11px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7px;
+  }
+
+  .actions.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 6px;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+
+  .btn-soft {
+    background: var(--bg);
+  }
+
+  /* List View */
+  .list-view {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    overflow-y: auto;
+    padding: 12px 12px 28px;
+    z-index: 800;
+    display: none;
+  }
+
+  .list-view.open {
+    display: block;
+  }
+
+  .list-grid {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .place-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+  }
+
+  .place-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .place-pin-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--teal-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Helper hint pill on map */
+  .map-hint {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24, 34, 43, 0.82);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    z-index: 700;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .leaflet-control-attribution {
+    font-size: 10px !important;
+    background: rgba(255,255,255,0.75) !important;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-title">📍 세부 막탄 맛집 지도</div>
+        <div class="brand-sub">오라홀릭 게스트하우스 추천 · 핀을 누르면 메뉴 & 구글맵 연결</div>
+      </div>
+      <div class="view-toggle" role="tablist" aria-label="보기 전환">
+        <button type="button" class="view-btn active" id="btnMapView">지도</button>
+        <button type="button" class="view-btn" id="btnListView">목록</button>
+      </div>
+    </div>
+    <div class="chips" id="chips">
+      <button type="button" class="chip active" data-cat="all">전체 17</button>
+      <button type="button" class="chip" data-cat="beach">🌊 비치라인</button>
+      <button type="button" class="chip" data-cat="seafood">🦀 시푸드·크랩</button>
+      <button type="button" class="chip" data-cat="local">🍢 현지 로컬</button>
+      <button type="button" class="chip" data-cat="korean">🍲 한식·카페</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="map"></div>
+    <div class="map-hint" id="mapHint">지도 위 핀을 콕 눌러 메뉴와 길찾기를 확인하세요</div>
+
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+
+    <section class="list-view" id="listView">
+      <div class="list-grid" id="listGrid"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const CATEGORIES = {
+  beach:   { label: "비치라인 · 오션뷰", emoji: "🌊", cls: "pin-beach",   color: "#0284C7" },
+  seafood: { label: "시푸드 · 크랩",     emoji: "🦀", cls: "pin-seafood", color: "#E11D48" },
+  local:   { label: "현지인 로컬 맛집",  emoji: "🍢", cls: "pin-local",   color: "#D97706" },
+  korean:  { label: "한식 · 브런치카페", emoji: "🍲", cls: "pin-korean",  color: "#059669" },
+  home:    { label: "오라홀릭 기준 위치", emoji: "🏡", cls: "pin-home",    color: "#0E6E6A" }
+};
+
+const PLACES = [
+  {
+    id: "oraholic-base",
+    cat: "home",
+    name: "오라홀릭 게스트하우스 (베이스워터)",
+    shortName: "🏡 오라홀릭",
+    area: "아구스 · 베이스워터 빌리지",
+    lat: 10.2824707,
+    lng: 123.9792383,
+    rating: null,
+    reviews: null,
+    hours: "체크인·투숙객 기준 위치",
+    price: "기준점",
+    menus: ["3룸 독채", "5룸 프리미엄", "마리바고 차로 5~8분"],
+    note: "오라홀릭 게스트하우스가 자리한 베이스워터 빌리지 기준 핀입니다. 마리바고 맛집 거리까지 트라이시클이나 그랩으로 5~8분 거리예요.",
+    mapUrl: "https://www.google.com/maps/place/Bayswater/@10.2824707,123.9792383,17z",
+    menuUrl: "https://cafe.naver.com/oraholic"
+  },
+  // 1. 비치라인 · 오션뷰
+  {
+    id: "buko-seaside",
+    cat: "beach",
+    name: "부코 씨사이드 (Buko Seaside)",
+    shortName: "부코 씨사이드",
+    area: "마리바고 콘티키 해변",
+    lat: 10.2821566,
+    lng: 123.9990428,
+    rating: 4.8,
+    reviews: 3120,
+    hours: "매일 11:30 ~ 22:00",
+    price: "1인 ₱500~1,000",
+    menus: ["갈릭 쉬림프", "파인애플 볶음밥", "시푸드 플래터", "구운 가리비"],
+    note: "바다 바로 옆 야외 테이블에서 파도 소리와 라이브 음악을 즐기는 비치라인 인기 맛집. 해 질 녘 방문이 가장 예쁩니다.",
+    mapUrl: "https://www.google.com/maps/place/Buko+Seaside+bar+and+Restaurant/@10.2821566,123.9990428,17z",
+    menuUrl: "https://www.google.com/maps/search/Buko+Seaside+bar+and+Restaurant+menu/@10.2821566,123.9990428,17z"
+  },
+  {
+    id: "the-cove",
+    cat: "beach",
+    name: "더 코브 비치 레스토랑 (The Cove)",
+    shortName: "더 코브",
+    area: "샹그릴라 인근 · 더마크 리조트",
+    lat: 10.3097901,
+    lng: 124.0236218,
+    rating: 4.8,
+    reviews: 1453,
+    hours: "매일 10:00 ~ 22:00",
+    price: "1인 ₱500~1,000",
+    menus: ["그릴드 시푸드", "갈릭 버터 새우", "망고 셰이크", "포크 바비큐"],
+    note: "시원한 바다 전망과 깔끔한 리조트식 분위기에서 해산물과 필리핀 요리를 편하게 즐기기 좋은 비치 레스토랑입니다.",
+    mapUrl: "https://www.google.com/maps/place/The+cove+Beach+resto+%EB%8D%94%EC%BD%94%EB%B8%8C%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91/@10.3097901,124.0236218,17z",
+    menuUrl: "https://www.google.com/maps/search/The+cove+Beach+resto+Mactan+menu/@10.3097901,124.0236218,17z"
+  },
+  {
+    id: "cabana",
+    cat: "beach",
+    name: "카바나 레스토랑 (Cabana)",
+    shortName: "카바나",
+    area: "샹그릴라 근처 (도보 3분)",
+    lat: 10.3100451,
+    lng: 124.0232092,
+    rating: 4.6,
+    reviews: 800,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱800~1,500",
+    menus: ["해산물 토마토 파스타", "토시살 스테이크", "트러플 버섯 피자", "코코넛 셰이크"],
+    note: "막탄 대표 오션뷰 선셋 맛집. 뷰가 좋은 창가 자리는 금방 차므로 해 지기 조금 전 방문을 추천해요.",
+    mapUrl: "https://maps.google.com/?cid=2699379913411135900",
+    menuUrl: "https://www.google.com/maps/search/Cabana+Restaurant+Mactan+menu/@10.3100451,124.0232092,17z"
+  },
+  {
+    id: "cowrie-cove",
+    cat: "beach",
+    name: "카우리 코브 (Cowrie Cove)",
+    shortName: "카우리 코브",
+    area: "샹그릴라 막탄 리조트 내",
+    lat: 10.3059546,
+    lng: 124.0211489,
+    rating: 4.5,
+    reviews: 696,
+    hours: "매일 ~ 22:00 (저녁 추천)",
+    price: "1인 ₱2,000+",
+    menus: ["시푸드 플래터", "바닷가재 그릴", "문어 구이", "와인·칵테일"],
+    note: "샹그릴라 해변 바로 앞 고급 파인다이닝. 기념일이나 분위기 내고 싶은 저녁 식사에 딱 맞습니다.",
+    mapUrl: "https://www.google.com/maps/place/Cowrie+Cove+at+Shangri-La+Mactan,+Cebu/@10.3059546,124.0211489,17z",
+    menuUrl: "https://www.shangri-la.com/cebu/mactanresort/dining/restaurants/cowrie-cove/"
+  },
+  // 2. 시푸드 · 크랩
+  {
+    id: "crackin-crab",
+    cat: "seafood",
+    name: "크래킨 크랩 (CRACKIN' CRAB)",
+    shortName: "크래킨 크랩",
+    area: "막탄 뉴타운 LG가든 1층",
+    lat: 10.3074498,
+    lng: 124.0095137,
+    rating: 4.9,
+    reviews: 2296,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱1,000~1,500",
+    menus: ["블랙페퍼 알리망오 크랩", "버터갈릭 랍스터", "옥수수 버터구이", "김치볶음밥"],
+    note: "수조에서 직접 크랩을 고르고 눈앞에서 무게를 재서 투명하게 즐길 수 있는 쾌적한 실내 크랩 맛집입니다.",
+    mapUrl: "https://maps.google.com/?cid=10700242333628284749",
+    menuUrl: "https://www.instagram.com/crackincrab_cebu/"
+  },
+  {
+    id: "monstercrab",
+    cat: "seafood",
+    name: "몬스터크랩 막탄점 (Monstercrab)",
+    shortName: "몬스터크랩",
+    area: "마리바고 코스트센터 1층",
+    lat: 10.2952019,
+    lng: 123.9983091,
+    rating: 4.8,
+    reviews: 154,
+    hours: "매일 10:00 ~ 22:00",
+    price: "1인 ₱1,000~1,500",
+    menus: ["알리망오 칠리·크림 크랩", "타이거 새우", "갈릭 볶음밥"],
+    note: "살이 꽉 찬 알리망오 크랩에 특제 칠리소스와 크림소스가 인기인 마리바고 시푸드 전문점이에요.",
+    mapUrl: "https://www.google.com/maps/place/%EB%AA%AC%EC%8A%A4%ED%84%B0%ED%81%AC%EB%9E%A9+%EB%A7%89%ED%83%84%EC%A0%90+Monstercrab+mactan/@10.2952019,123.9983091,17z",
+    menuUrl: "https://www.google.com/maps/search/Monstercrab+Mactan+menu/@10.2952019,123.9983091,17z"
+  },
+  {
+    id: "choobi-choobi",
+    cat: "seafood",
+    name: "츄비츄비 (Choobi Choobi)",
+    shortName: "츄비츄비",
+    area: "막탄 뉴타운",
+    lat: 10.3077875,
+    lng: 124.0141944,
+    rating: 3.7,
+    reviews: 578,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱350~600",
+    menus: ["블랙페퍼 쉬림프", "돼지고기 BBQ 꼬치", "모닝글로리 볶음", "가리비 구이"],
+    note: "필리핀 가족 외식 체인! 맵지 않게 주문하면 아이들도 밥을 쓱쓱 비벼 먹을 만큼 가성비가 좋아요.",
+    mapUrl: "https://maps.google.com/?cid=16503454827646572688",
+    menuUrl: "https://www.google.com/maps/search/Choobi+Choobi+Mactan+menu/@10.3077875,124.0141944,17z"
+  },
+  // 3. 현지인 로컬 맛집
+  {
+    id: "deep-zilog",
+    cat: "local",
+    name: "딥질로고 (DeepZilog Maribago)",
+    shortName: "딥질로고",
+    area: "마리바고 세이브모어 옆",
+    lat: 10.2862074,
+    lng: 123.9973218,
+    rating: 4.5,
+    reviews: 195,
+    hours: "매일 17:00 ~ 02:00",
+    price: "1인 ₱150~400",
+    menus: ["돼지꼬치 바보이(₱12)", "다이나마이트(₱150)", "마늘밥(₱20)", "라면(₱110)"],
+    note: "현지인과 여행객 모두 즐겨 찾는 숯불 꼬치 맛집! 오라홀릭 투숙객은 10% 할인 혜택도 받을 수 있어요.",
+    mapUrl: "https://maps.google.com/?cid=5966872685809709744",
+    menuUrl: "https://www.google.com/maps/place/DeepZilog+Maribago/@10.2862074,123.9973218,17z"
+  },
+  {
+    id: "gold-mango",
+    cat: "local",
+    name: "골드망고 그릴 (Gold Mango Grill)",
+    shortName: "골드망고 그릴",
+    area: "마리바고 · 제이파크 인근",
+    lat: 10.2916263,
+    lng: 123.9985928,
+    rating: 4.6,
+    reviews: 3019,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱400~700",
+    menus: ["파인애플 볶음밥", "오징어 버터구이", "크랩 로제 파스타", "망고 셰이크"],
+    note: "간이 세지 않고 깔끔해 아이 동반 가족 첫 끼로 실패 없는 곳. 시원한 실내 홀과 룸이 있어 편해요.",
+    mapUrl: "https://maps.google.com/?cid=1059706312295605133",
+    menuUrl: "https://goldmangogrill.com/"
+  },
+  {
+    id: "maribago-grill",
+    cat: "local",
+    name: "마리바고 그릴 (Maribago Grill)",
+    shortName: "마리바고 그릴",
+    area: "마리바고 (블루워터 도보 5분)",
+    lat: 10.2888731,
+    lng: 123.999153,
+    rating: 4.5,
+    reviews: 543,
+    hours: "매일 10:00 ~ 22:00",
+    price: "1인 ₱400~600",
+    menus: ["시시그", "마늘버터 새우", "망고 샐러드", "포크 바비큐"],
+    note: "대나무와 야자수로 꾸민 남국 정원 분위기! 넓고 직원들이 친절해 아이와 편하게 식사하기 좋습니다.",
+    mapUrl: "https://maps.google.com/?cid=14124768768645461093",
+    menuUrl: "https://playa.ph/maribago-grill"
+  },
+  {
+    id: "labuyo",
+    cat: "local",
+    name: "라부요 (Labuyo Native Restaurant)",
+    shortName: "라부요",
+    area: "마리바고 (화이트샌즈 인근)",
+    lat: 10.2864371,
+    lng: 123.9983427,
+    rating: 4.3,
+    reviews: 1136,
+    hours: "매일 10:30 ~ 21:00",
+    price: "1인 ₱250~500",
+    menus: ["크리스피 시시그", "시즐링 스퀴드", "감바스", "할로할로"],
+    note: "현지인들이 꾸준히 찾는 로컬 맛집! 전반적으로 가성비가 좋고 매운 메뉴는 주문 시 안 맵게 조절 요청하세요.",
+    mapUrl: "https://maps.google.com/?cid=12645619507384427716",
+    menuUrl: "https://www.google.com/maps/place/Labuyo+Native+Restaurant/@10.2864371,123.9983427,17z"
+  },
+  {
+    id: "zubuchon",
+    cat: "local",
+    name: "주부촌 마리나몰 (Zubuchon)",
+    shortName: "주부촌",
+    area: "막탄 마리나몰 1층 (공항 인근)",
+    lat: 10.3255936,
+    lng: 123.9763488,
+    rating: 4.0,
+    reviews: 377,
+    hours: "매일 11:00 ~ 21:30 (금 ~19:00)",
+    price: "1인 ₱500~900",
+    menus: ["세부 오리지널 레촌", "주부촌 시시그", "모닝글로리(아도봉 캉콩)", "구운 가리비"],
+    note: "바삭한 껍질의 세부 명물 통돼지 바비큐(레촌) 전문점. 공항과 가까워 출국·입국 날 들르기 편해요.",
+    mapUrl: "https://www.google.com/maps/place/Zubuchon+Marina+Mall/@10.3255936,123.9763488,17z",
+    menuUrl: "https://www.google.com/maps/search/Zubuchon+Marina+Mall+menu/@10.3255936,123.9763488,17z"
+  },
+  {
+    id: "mactan-alfresco",
+    cat: "local",
+    name: "막탄 알프레스코 (Mactan Alfresco)",
+    shortName: "막탄 알프레스코",
+    area: "막탄 뉴타운",
+    lat: 10.3085107,
+    lng: 124.0114614,
+    rating: 4.2,
+    reviews: 637,
+    hours: "매일 10:00 ~ 22:00",
+    price: "1인 ₱150~350",
+    menus: ["시누그바 꼬치", "아예르스 레촌", "세부 초리조", "산미구엘 맥주"],
+    note: "현지인들도 가볍게 들르는 오픈형 로컬 푸드홀! 야외라 선선한 저녁 시간에 여러 메뉴를 골라 먹기 좋아요.",
+    mapUrl: "https://www.google.com/maps/place/Mactan+Alfresco/@10.3085107,124.0114614,17z",
+    menuUrl: "https://www.google.com/maps/place/Mactan+Alfresco/@10.3085107,124.0114614,17z"
+  },
+  // 4. 한식 · 브런치 카페
+  {
+    id: "88-korean",
+    cat: "korean",
+    name: "88식당 (88 Korean Restaurant)",
+    shortName: "88식당",
+    area: "막탄 LG가든 옆",
+    lat: 10.3062384,
+    lng: 124.0090116,
+    rating: 4.7,
+    reviews: 847,
+    hours: "매일 10:00 ~ 03:00",
+    price: "1인 ₱500~1,000",
+    menus: ["칼집 삼겹살", "감자탕", "물냉면", "제육볶음·밑반찬"],
+    note: "새벽 3시까지 여는 막탄 대표 한식당! 밑반찬과 김칫국이 한국 맛 그대로라 한달살기 중 꼭 들르게 되는 곳이에요.",
+    mapUrl: "https://www.google.com/maps/place/88%EC%8B%9D%EB%8B%B9+88+korean+restaurant/@10.3062384,124.0090116,17z",
+    menuUrl: "https://www.google.com/maps/place/88%EC%8B%9D%EB%8B%B9+88+korean+restaurant/@10.3062384,124.0090116,17z"
+  },
+  {
+    id: "chonnom",
+    cat: "korean",
+    name: "촌놈 (Chonnom Korean)",
+    shortName: "촌놈",
+    area: "마리바고 (골드망고 옆)",
+    lat: 10.2916222,
+    lng: 123.9982555,
+    rating: 4.9,
+    reviews: 940,
+    hours: "매일 12:00 ~ 01:00",
+    price: "1인 ₱500~1,000",
+    menus: ["직접 구워주는 삼겹살", "된장찌개", "계란찜", "막창"],
+    note: "구글 평점 4.9! 직원이 고기를 다 구워줘서 물놀이·호핑 후 아이랑 편하게 고기 먹기 최고입니다.",
+    mapUrl: "https://www.google.com/maps/place/Chonnom+Cebu+korean+restaurant/@10.2916222,123.9982555,17z",
+    menuUrl: "https://pf.kakao.com/_xigMHxj"
+  },
+  {
+    id: "korea-on-the-plate",
+    cat: "korean",
+    name: "코리아 온 더 플레이트",
+    shortName: "코리아 온 더 플레이트",
+    area: "막탄 뉴타운 원퍼시픽",
+    lat: 10.3075471,
+    lng: 124.0148145,
+    rating: 4.1,
+    reviews: 81,
+    hours: "매일 11:00 ~ 22:00",
+    price: "1인 ₱500~1,000",
+    menus: ["소고기 미역국", "김치찌개", "제육·불고기", "식후 한국 아이스크림"],
+    note: "매장과 화장실이 매우 깔끔해 아이 동반 어머님들이 특히 선호하는 뉴타운 한식당이에요.",
+    mapUrl: "https://www.google.com/maps/place/Korea+On+The+Plate/@10.3075471,124.0148145,17z",
+    menuUrl: "https://www.google.com/maps/place/Korea+On+The+Plate/@10.3075471,124.0148145,17z"
+  },
+  {
+    id: "cafe-soom",
+    cat: "korean",
+    name: "카페 숨 (CAFÉ SOOM)",
+    shortName: "카페 숨",
+    area: "마리바고 (세이브모어 인근)",
+    lat: 10.2938295,
+    lng: 123.9982891,
+    rating: 4.6,
+    reviews: 382,
+    hours: "매일 08:00 ~ 24:00",
+    price: "1인 ₱200~500",
+    menus: ["생망고 우유 눈꽃빙수", "영국식 아침 브런치", "화덕 피자", "코코넛 라떼"],
+    note: "넓은 테이블과 빵빵한 와이파이 덕분에 한달살기 엄마들의 브런치·재택근무 아지트로 유명한 곳이에요.",
+    mapUrl: "https://www.google.com/maps/place/Cafe+Soom/@10.2938295,123.9982891,17z",
+    menuUrl: "https://www.google.com/maps/place/Cafe+Soom/@10.2938295,123.9982891,17z"
+  }
+];
+
+let activeCat = "all";
+let selectedId = null;
+const markers = new Map();
+
+const map = L.map("map", {
+  center: [10.2965, 124.002],
+  zoom: 13,
+  zoomControl: false
+});
+
+L.control.zoom({ position: "topright" }).addTo(map);
+
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap &copy; CARTO"
+}).addTo(map);
+
+function createMarkerIcon(place, isSelected) {
+  const catInfo = CATEGORIES[place.cat];
+  const label = place.cat === "home" ? place.shortName : `${catInfo.emoji} ${place.shortName}`;
+  return L.divIcon({
+    className: "pin-wrap",
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+    html: `<div class="pin-badge ${catInfo.cls} ${isSelected ? "selected" : ""}">${label}</div>`
+  });
+}
+
+function renderMarkers() {
+  markers.forEach(m => map.removeLayer(m));
+  markers.clear();
+
+  const visible = PLACES.filter(p => p.cat === "home" || activeCat === "all" || p.cat === activeCat);
+  visible.forEach(place => {
+    const marker = L.marker([place.lat, place.lng], {
+      icon: createMarkerIcon(place, place.id === selectedId),
+      zIndexOffset: place.id === selectedId ? 1000 : (place.cat === "home" ? 200 : 100)
+    }).addTo(map);
+
+    marker.on("click", () => selectPlace(place.id, true));
+    markers.set(place.id, marker);
+  });
+}
+
+function dirUrl(place) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+}
+
+function selectPlace(id, panTo = false) {
+  selectedId = id;
+  const place = PLACES.find(p => p.id === id);
+  if (!place) return;
+
+  const hint = document.getElementById("mapHint");
+  if (hint) hint.style.display = "none";
+
+  // Refresh icons for highlight
+  markers.forEach((m, key) => {
+    const p = PLACES.find(item => item.id === key);
+    if (p) {
+      m.setIcon(createMarkerIcon(p, key === id));
+      m.setZIndexOffset(key === id ? 1000 : 100);
+    }
+  });
+
+  if (panTo) {
+    map.setView([place.lat - 0.004, place.lng], Math.max(map.getZoom(), 14), { animate: true });
+  }
+
+  const catInfo = CATEGORIES[place.cat];
+  const ratingHtml = place.rating
+    ? `<span class="rating">★ ${place.rating.toFixed(1)}</span> (${place.reviews.toLocaleString()}개)`
+    : `<span>오라홀릭 투숙 기준점</span>`;
+
+  const menusHtml = place.menus.map(m => `<span class="menu-tag">${m}</span>`).join("");
+  const isHome = place.cat === "home";
+
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = `
+    <div class="sheet-head">
+      <div>
+        <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+        <h2 class="sheet-title">${place.name}</h2>
+        <div class="sheet-sub">${place.area}</div>
+      </div>
+      <button type="button" class="sheet-close" id="closeSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="meta-row">
+      <div>${ratingHtml}</div>
+      <div>🕒 ${place.hours}</div>
+      <div>💵 ${place.price}</div>
+    </div>
+    <div class="menus">${menusHtml}</div>
+    <p class="sheet-note">${place.note}</p>
+    <div class="actions ${isHome ? "two" : ""}">
+      <a class="btn btn-primary" href="${place.mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
+      <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
+      ${isHome
+        ? ""
+        : `<a class="btn btn-soft" href="${place.menuUrl}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>`
+      }
+    </div>
+  `;
+  sheet.classList.add("open");
+  document.getElementById("closeSheet").addEventListener("click", closeSheet);
+}
+
+function closeSheet() {
+  selectedId = null;
+  document.getElementById("sheet").classList.remove("open");
+  renderMarkers();
+}
+
+function renderList() {
+  const grid = document.getElementById("listGrid");
+  const visible = PLACES.filter(p => p.cat !== "home" && (activeCat === "all" || p.cat === activeCat));
+  grid.innerHTML = visible.map(place => {
+    const catInfo = CATEGORIES[place.cat];
+    const menusHtml = place.menus.map(m => `<span class="menu-tag">${m}</span>`).join("");
+    return `
+      <article class="place-card">
+        <div class="place-card-top">
+          <div>
+            <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+            <h2 class="sheet-title">${place.name}</h2>
+            <div class="sheet-sub">${place.area}</div>
+          </div>
+          <button type="button" class="place-pin-btn" data-pin="${place.id}">📍 지도 보기</button>
+        </div>
+        <div class="meta-row">
+          <div><span class="rating">★ ${place.rating.toFixed(1)}</span> (${place.reviews.toLocaleString()}개)</div>
+          <div>🕒 ${place.hours}</div>
+          <div>💵 ${place.price}</div>
+        </div>
+        <div class="menus">${menusHtml}</div>
+        <p class="sheet-note">${place.note}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="${place.mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
+          <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
+          <a class="btn btn-soft" href="${place.menuUrl}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-pin]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchView("map");
+      selectPlace(btn.dataset.pin, true);
+    });
+  });
+}
+
+function switchView(mode) {
+  const btnMap = document.getElementById("btnMapView");
+  const btnList = document.getElementById("btnListView");
+  const listView = document.getElementById("listView");
+  if (mode === "list") {
+    btnList.classList.add("active");
+    btnMap.classList.remove("active");
+    listView.classList.add("open");
+    renderList();
+  } else {
+    btnMap.classList.add("active");
+    btnList.classList.remove("active");
+    listView.classList.remove("open");
+    setTimeout(() => map.invalidateSize(), 60);
+  }
+}
+
+document.getElementById("btnMapView").addEventListener("click", () => switchView("map"));
+document.getElementById("btnListView").addEventListener("click", () => switchView("list"));
+
+document.getElementById("chips").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  activeCat = chip.dataset.cat;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+  closeSheet();
+  renderMarkers();
+  renderList();
+
+  const visible = PLACES.filter(p => p.cat === "home" || activeCat === "all" || p.cat === activeCat);
+  if (visible.length > 0) {
+    const bounds = L.latLngBounds(visible.map(p => [p.lat, p.lng]));
+    map.fitBounds(bounds.pad(0.18), { maxZoom: 15 });
+  }
+});
+
+map.on("click", () => closeSheet());
+
+renderMarkers();
+renderList();
+const allBounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
+map.fitBounds(allBounds.pad(0.14));
+</script>
+</body>
+</html>

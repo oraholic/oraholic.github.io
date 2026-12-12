@@ -1079,8 +1079,27 @@ function renderMarkers() {
   });
 }
 
+function googleMapUrl(place) {
+  if (place.cat === "home") {
+    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
+  }
+  const cleanName = place.name.replace(/\s*\([^)]*\)/g, "").trim();
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanName + " Mactan Lapu-Lapu Cebu")}`;
+}
+
 function dirUrl(place) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+  if (place.cat === "home") {
+    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&origin=10.28179,123.98061&destination=${place.lat},${place.lng}`;
+}
+
+function infoUrl(place) {
+  if (place.menuUrl && !place.menuUrl.includes("google.com/maps")) {
+    return place.menuUrl;
+  }
+  const cleanName = place.name.replace(/\s*\([^)]*\)/g, "").trim();
+  return `https://www.google.com/search?q=${encodeURIComponent("세부 막탄 " + cleanName + " 메뉴 가격 후기")}`;
 }
 
 function selectPlace(id, panTo = false) {
@@ -1130,11 +1149,11 @@ function selectPlace(id, panTo = false) {
     <div class="menus">${menusHtml}</div>
     <p class="sheet-note">${place.note}</p>
     <div class="actions ${isHome ? "two" : ""}">
-      <a class="btn btn-primary" href="${place.mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
-      <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
+      <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
+      <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 ${isHome ? "위치 보기" : "길찾기"}</a>
       ${isHome
         ? ""
-        : `<a class="btn btn-soft" href="${place.menuUrl}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>`
+        : `<a class="btn btn-soft" href="${infoUrl(place)}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>`
       }
     </div>
   `;
@@ -1172,9 +1191,9 @@ function renderList() {
         <div class="menus">${menusHtml}</div>
         <p class="sheet-note">${place.note}</p>
         <div class="actions">
-          <a class="btn btn-primary" href="${place.mapUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
+          <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
           <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
-          <a class="btn btn-soft" href="${place.menuUrl}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>
+          <a class="btn btn-soft" href="${infoUrl(place)}" target="_blank" rel="noopener noreferrer">📋 메뉴·정보</a>
         </div>
       </article>
     `;

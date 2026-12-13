@@ -203,42 +203,40 @@
     white-space: nowrap;
   }
 
-  .cafe-cta {
-    margin-top: 12px;
-    padding: 11px 12px 12px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #F1FAF9 0%, #FFFFFF 100%);
-    border: 1px solid #CFE9E7;
-  }
-
-  .cafe-cta-note {
-    margin: 0 0 8px;
-    font-size: 12px;
-    line-height: 1.4;
-    font-weight: 600;
-    color: #2F5F5C;
-    text-align: center;
-  }
-
-  .cafe-cta-btn {
+  /* 바텀시트 하단 카페 안내(한 줄) */
+  .sheet-cafe {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 100%;
-    padding: 10px 12px;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 7px 8px 7px 10px;
     border-radius: 10px;
+    background: var(--teal-soft);
+    border: 1px solid #CFE9E7;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #2F5F5C;
+  }
+
+  .sheet-cafe span { flex: 1; min-width: 0; }
+
+  .sheet-cafe a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     background: var(--teal);
     color: #fff;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: -0.01em;
-    box-shadow: 0 3px 10px rgba(14, 110, 106, 0.24);
+    padding: 6px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  .cafe-cta-btn:active { background: var(--teal-dark); }
-  .cafe-cta-btn .cafe-cta-arrow { font-size: 12px; opacity: 0.85; }
+  .sheet-cafe a:active { background: var(--teal-dark); }
 
   .main { flex: 1; position: relative; overflow: hidden; }
 
@@ -284,6 +282,8 @@
     align-items: center;
     height: 19px;
     padding: 0 6px;
+    /* 손가락 탭 영역을 위아래로만 살짝 넓힌다(라벨끼리 맞닿지 않게 4px) */
+    touch-action: manipulation;
     border-radius: 999px;
     background: var(--pin-bg);
     color: var(--pin-ink);
@@ -296,6 +296,17 @@
     letter-spacing: -0.03em;
     transform: translate(-50%, -50%);
     transition: box-shadow 0.15s ease;
+  }
+
+  .pin-pill::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: -4px;
+    bottom: -4px;
+    border-radius: 999px;
+    background: transparent;
   }
 
   .pin-pill.pin-home {
@@ -320,10 +331,11 @@
     border-radius: 18px;
     box-shadow: 0 10px 30px rgba(16, 24, 40, 0.22);
     border: 1px solid var(--border);
-    padding: 14px 15px 14px;
+    padding: 14px 15px calc(15px + env(safe-area-inset-bottom, 0px));
     z-index: 900;
     max-height: calc(100% - 20px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     transform: translateY(120%);
     transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -460,7 +472,22 @@
     font-size: 13px;
     line-height: 1.45;
     color: #334155;
-    margin: 0 0 11px;
+    margin: 0 0 10px;
+  }
+
+  .sheet-foot {
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: #6B7A87;
+    margin: 0 0 2px;
+  }
+
+  .list-foot {
+    max-width: 680px;
+    margin: 14px auto 0;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--muted);
   }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
@@ -657,7 +684,7 @@
       <button type="button" class="chip" data-filter="cat:layover">✈️ 0.5박·공항근처</button>
     </div>
     <a class="cafe-banner" href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">
-      <span class="cafe-banner-text">☕ 세부 리조트 요금·후기 총정리 · 오라홀릭 카페</span>
+      <span class="cafe-banner-text">☕ 세부 여행 정보, 오라홀릭 카페에서 만나요</span>
       <span class="cafe-banner-go">바로가기 ›</span>
     </a>
   </header>
@@ -669,7 +696,7 @@
       <button type="button" data-filter="tier:top10"><i style="background:#E53935"></i>1~10위 고가</button>
       <button type="button" data-filter="tier:mid10"><i style="background:#F59E0B"></i>11~20위 중가</button>
       <button type="button" data-filter="tier:rest15"><i style="background:#16A34A"></i>21~35위 실속</button>
-    </div>'
+    </div>
 
     <section class="sheet" id="sheet" aria-live="polite"></section>
 
@@ -1725,12 +1752,15 @@ const PLACES = [
 const BASE = { lat: 10.28179, lng: 123.98061 };
 const TOTAL = PLACES.filter(p => p.cat !== "home").length;
 const PILL_H = 20;          // 이름표 높이(px)
-const LABEL_GAP = 2;        // 이름표 사이 최소 여백(px)
-const MAX_SHIFT = 88;       // 위치점에서 이름표를 밀어낼 수 있는 최대 거리(px)
+const LABEL_GAP = 8;        // 이름표 사이 최소 여백(px)
+const SAFE_INSET = 10;      // 지도 가장자리에서 이름표까지 안전 여백(px)
+const MAX_SHIFT = 130;      // 위치점에서 이름표를 밀어낼 수 있는 최대 거리(px)
 
 let activeFilter = "all";
 let selectedId = null;
 const markers = new Map();
+const labelEls = new Map();  // id -> { pill, leader }
+let visiblePlaces = [];
 let offsets = new Map();
 
 const map = L.map("map", {
@@ -1761,10 +1791,9 @@ function pinHtml(place, isSelected) {
   const cls = tierClass(place);
 
   const far = Math.abs(dx) > 3 || Math.abs(dy) > 3;
-  const leader = far
-    ? `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
-      + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.55)" stroke-width="1.3"/></svg>`
-    : "";
+  const leader = `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
+    + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.55)" stroke-width="1.3"`
+    + `${far ? "" : ' style="display:none"'}/></svg>`;
   const shift = `transform:translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px))`;
 
   const text = place.cat === "home" ? "🏡 오라홀릭" : `${place.rank}. ${place.short}`;
@@ -1781,7 +1810,7 @@ function createMarkerIcon(place, isSelected) {
   });
 }
 
-/* 이름표 폭을 실제 글꼴로 재서, 겹치는 이름표를 서로 밀어낸다 */
+/* 이름표 폭: 화면에 실제로 그려진 폭을 먼저 쓰고(글꼴이 달라도 안전), 없을 때만 글꼴로 잰다 */
 let measureCtx = null;
 const widthCache = new Map();
 function pillWidth(place) {
@@ -1794,56 +1823,133 @@ function pillWidth(place) {
   return w;
 }
 
+/* 범례·확대 버튼·힌트처럼 이름표가 가리면 안 되는 화면 요소 */
+function blockedRects() {
+  const mapBox = map.getContainer().getBoundingClientRect();
+  const out = [];
+  document.querySelectorAll("#mapLegend, #mapHint, .leaflet-control-zoom").forEach(el => {
+    const st = getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    out.push({
+      x1: r.left - mapBox.left - 5, y1: r.top - mapBox.top - 5,
+      x2: r.right - mapBox.left + 5, y2: r.bottom - mapBox.top + 5
+    });
+  });
+  return out;
+}
+
+const RING_STEP = 3;
+const RING_ANGLES = 32;
+const RING_COS = Array.from({ length: RING_ANGLES }, (_, i) => Math.cos((i / RING_ANGLES) * Math.PI * 2));
+const RING_SIN = Array.from({ length: RING_ANGLES }, (_, i) => Math.sin((i / RING_ANGLES) * Math.PI * 2));
+
+/* 이름표 배치: 핀에서 가까운 자리부터 찾되
+   ① 지도 가장자리 안쪽(SAFE_INSET) ② 이름표끼리 LABEL_GAP ③ 화면 요소(범례·확대 버튼)와의 간격을 지킨다. */
 function computeOffsets(places) {
   const size = map.getSize();
+  if (!size.x || !size.y) return new Map();
+
   const boxes = places.map(p => {
     const pt = map.latLngToContainerPoint([p.lat, p.lng]);
-    return { id: p.id, home: p.cat === "home", bx: pt.x, by: pt.y, x: pt.x, y: pt.y, w: pillWidth(p), h: PILL_H };
+    const els = labelEls.get(p.id);
+    const w = (els && els.pill && els.pill.offsetWidth) ? els.pill.offsetWidth : pillWidth(p);
+    const h = (els && els.pill && els.pill.offsetHeight) ? els.pill.offsetHeight : PILL_H;
+    const onScreen = pt.x >= -4 && pt.y >= -4 && pt.x <= size.x + 4 && pt.y <= size.y + 4;
+    return { id: p.id, home: p.cat === "home", rank: p.rank || 0, bx: pt.x, by: pt.y, x: pt.x, y: pt.y, w, h, onScreen };
   });
 
-  const clamp = b => {
-    const hw = b.w / 2 + 5, hh = b.h / 2 + 4;
-    b.x = Math.min(Math.max(b.x, hw), size.x - hw);
-    b.y = Math.min(Math.max(b.y, hh), size.y - hh);
-  };
+  const blocked = blockedRects();
+  const placed = [];
+  const gap = LABEL_GAP / 2;
 
-  for (let iter = 0; iter < 120; iter++) {
-    let moved = false;
-    for (let i = 0; i < boxes.length; i++) {
-      for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i], b = boxes[j];
-        const ox = (a.w + b.w) / 2 + LABEL_GAP - Math.abs(a.x - b.x);
-        const oy = (a.h + b.h) / 2 + LABEL_GAP - Math.abs(a.y - b.y);
-        if (ox <= 0 || oy <= 0) continue;
-        moved = true;
-        if (oy <= ox) {
-          const dir = (a.y <= b.y) ? -1 : 1;
-          const pa = a.home ? 0 : oy / 2, pb = b.home ? 0 : oy / 2;
-          a.y += dir * pa; b.y -= dir * pb;
-        } else {
-          const dir = (a.x <= b.x) ? -1 : 1;
-          const pa = a.home ? 0 : ox / 2, pb = b.home ? 0 : ox / 2;
-          a.x += dir * pa; b.x -= dir * pb;
+  // 오라홀릭 기준점 → 1위 순으로 자리를 먼저 잡는다.
+  const order = boxes.filter(b => b.onScreen).sort((a, b) => (b.home - a.home) || (a.rank - b.rank));
+
+  for (const b of order) {
+    const hw = b.w / 2, hh = b.h / 2;
+    const minX = SAFE_INSET + hw, maxX = Math.max(minX, size.x - SAFE_INSET - hw);
+    const minY = SAFE_INSET + hh, maxY = Math.max(minY, size.y - SAFE_INSET - hh);
+    const clampX = v => Math.min(Math.max(v, minX), maxX);
+    const clampY = v => Math.min(Math.max(v, minY), maxY);
+    const cx = clampX(b.bx), cy = clampY(b.by);
+
+    let best = null, bestPenalty = Infinity;
+    for (let r = 0; r <= MAX_SHIFT; r += RING_STEP) {
+      const n = r === 0 ? 1 : RING_ANGLES;
+      for (let k = 0; k < n; k++) {
+        const x = clampX(cx + r * RING_COS[k]);
+        const y = clampY(cy + r * RING_SIN[k]);
+        const x1 = x - hw - gap, y1 = y - hh - gap, x2 = x + hw + gap, y2 = y + hh + gap;
+        let penalty = 0;
+        for (const o of placed) {
+          const ox = Math.min(x2, o.x2) - Math.max(x1, o.x1);
+          const oy = Math.min(y2, o.y2) - Math.max(y1, o.y1);
+          if (ox > 0 && oy > 0) penalty += (ox + 2) * (oy + 2);
         }
+        for (const o of blocked) {
+          const ox = Math.min(x2, o.x2) - Math.max(x1, o.x1);
+          const oy = Math.min(y2, o.y2) - Math.max(y1, o.y1);
+          if (ox > 0 && oy > 0) penalty += (ox + 2) * (oy + 2) * 20;
+        }
+        if (penalty === 0) { best = { x, y }; bestPenalty = 0; break; }
+        if (penalty < bestPenalty) { bestPenalty = penalty; best = { x, y }; }
       }
+      if (bestPenalty === 0) break;
     }
-    for (const b of boxes) {
-      if (!b.home) {
-        const ox = b.x - b.bx, oy = b.y - b.by;
-        const d = Math.sqrt(ox * ox + oy * oy);
-        if (d > MAX_SHIFT) { b.x = b.bx + (ox / d) * MAX_SHIFT; b.y = b.by + (oy / d) * MAX_SHIFT; }
-      }
-      clamp(b);
-    }
-    if (!moved) break;
+
+    b.x = best ? best.x : cx;
+    b.y = best ? best.y : cy;
+    placed.push({ x1: b.x - hw - gap, y1: b.y - hh - gap, x2: b.x + hw + gap, y2: b.y + hh + gap });
   }
 
   const out = new Map();
   for (const b of boxes) {
+    if (!b.onScreen) { out.set(b.id, { dx: 0, dy: 0, hidden: true }); continue; }
     const dx = b.x - b.bx, dy = b.y - b.by;
-    out.set(b.id, { dx: Math.abs(dx) < 0.3 ? 0 : dx, dy: Math.abs(dy) < 0.3 ? 0 : dy });
+    out.set(b.id, { dx: Math.abs(dx) < 0.3 ? 0 : dx, dy: Math.abs(dy) < 0.3 ? 0 : dy, hidden: false });
   }
   return out;
+}
+
+function collectLabelEls() {
+  labelEls.clear();
+  markers.forEach((m, id) => {
+    const el = m.getElement();
+    if (!el) return;
+    labelEls.set(id, { pill: el.querySelector(".pin-pill"), leader: el.querySelector(".pin-leader line") });
+  });
+}
+
+/* 계산한 위치를 화면에 반영(마커를 다시 만들지 않는다) */
+function applyLabelLayout() {
+  if (!visiblePlaces.length) return;
+  offsets = computeOffsets(visiblePlaces);
+  visiblePlaces.forEach(place => {
+    const els = labelEls.get(place.id);
+    if (!els || !els.pill) return;
+    const off = offsets.get(place.id) || { dx: 0, dy: 0, hidden: false };
+    if (off.hidden) {
+      els.pill.style.visibility = "hidden";
+      if (els.leader) els.leader.style.display = "none";
+      return;
+    }
+    els.pill.style.visibility = "";
+    const far = Math.abs(off.dx) > 3 || Math.abs(off.dy) > 3;
+    els.pill.style.transform = `translate(calc(-50% + ${off.dx.toFixed(1)}px),calc(-50% + ${off.dy.toFixed(1)}px))`;
+    if (els.leader) {
+      els.leader.setAttribute("x2", off.dx.toFixed(1));
+      els.leader.setAttribute("y2", off.dy.toFixed(1));
+      els.leader.style.display = far ? "" : "none";
+    }
+  });
+}
+
+let layoutRaf = null;
+function scheduleLayout() {
+  if (layoutRaf) cancelAnimationFrame(layoutRaf);
+  layoutRaf = requestAnimationFrame(() => { layoutRaf = null; applyLabelLayout(); });
 }
 
 function matches(place) {
@@ -1857,19 +1963,23 @@ function matches(place) {
 function renderMarkers() {
   markers.forEach(m => map.removeLayer(m));
   markers.clear();
+  labelEls.clear();
 
-  const visible = PLACES.filter(matches);
-  offsets = computeOffsets(visible);
+  visiblePlaces = PLACES.filter(matches);
 
-  visible.forEach(place => {
+  visiblePlaces.forEach(place => {
     const marker = L.marker([place.lat, place.lng], {
       icon: createMarkerIcon(place, place.id === selectedId),
-      zIndexOffset: place.cat === "home" ? 600 : (400 - place.rank * 5)
+      keyboard: false,
+      zIndexOffset: place.cat === "home" ? 900 : (400 - place.rank * 5)
     }).addTo(map);
 
     marker.on("click", () => selectPlace(place.id, true));
     markers.set(place.id, marker);
   });
+
+  collectLabelEls();
+  applyLabelLayout();
 }
 
 // Google Maps 장소 페이지(고유 place URL). 좌표 핀(?q=lat,lng)은 안드로이드에서
@@ -1904,9 +2014,11 @@ function selectPlace(id, panTo = false) {
     const p = PLACES.find(item => item.id === key);
     if (p) {
       m.setIcon(createMarkerIcon(p, key === id));
-      m.setZIndexOffset(key === id ? 1000 : (p.cat === "home" ? 600 : (400 - p.rank * 5)));
+      m.setZIndexOffset(key === id ? 1400 : (p.cat === "home" ? 900 : (400 - p.rank * 5)));
     }
   });
+  collectLabelEls();
+  applyLabelLayout();
 
   if (panTo) {
     map.setView([place.lat - 0.004, place.lng], Math.max(map.getZoom(), 15.5), { animate: true });
@@ -1947,14 +2059,17 @@ function selectPlace(id, panTo = false) {
     </div>
     <div class="menus">${tagsHtml}</div>
     <p class="sheet-note">${place.note}</p>
+    <p class="sheet-foot">${isHome
+      ? "요금·이동시간은 대략치이며 실제와 다를 수 있습니다."
+      : "요금은 2026년 12월 성수기 구글 최저가 기준 대략치 · 차량 시간은 교통 상황에 따른 대략치입니다. 시즌·객실에 따라 달라집니다."}</p>
     <div class="actions ${isHome ? "two" : ""}">
       <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
       <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 ${isHome ? "위치 보기" : "길찾기"}</a>
       ${isHome ? "" : `<a class="btn btn-soft" href="${infoUrl(place)}" target="_blank" rel="noopener noreferrer">🏨 숙소·요금 검색</a>`}
     </div>
-    <div class="cafe-cta">
-      <p class="cafe-cta-note">리조트 요금·후기와 세부 여행 정보는 오라홀릭 카페에서 확인하세요!</p>
-      <a class="cafe-cta-btn" href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">☕ 오라홀릭 네이버 카페 바로가기 <span class="cafe-cta-arrow">↗</span></a>
+    <div class="sheet-cafe">
+      <span>세부 여행 정보는 오라홀릭 카페에서 만나보세요!</span>
+      <a href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">☕ 카페 바로가기 <span aria-hidden="true">›</span></a>
     </div>
   `;
   sheet.classList.add("open");
@@ -1982,7 +2097,7 @@ function renderList() {
         ? TIERS[activeFilter.slice(5)].label
         : CATEGORIES[activeFilter.slice(4)].label);
 
-  note.innerHTML = `💰 <b>금액 높은 순 ${visible[0] ? visible[0].rank + "위" : ""}~${visible[visible.length - 1] ? visible[visible.length - 1].rank + "위" : ""} · ${filterLabel} ${visible.length}곳</b><br>🏡 기준점은 오라홀릭 게스트하우스(베이스워터 빌리지)입니다. 금액은 2026년 12월 성수기 구글 최저가 기준의 대략치이며 시즌·객실에 따라 달라집니다.
+  note.innerHTML = `💰 <b>금액 높은 순 ${visible[0] ? visible[0].rank + "위" : ""}~${visible[visible.length - 1] ? visible[visible.length - 1].rank + "위" : ""} · ${filterLabel} ${visible.length}곳</b><br>🏡 기준점은 오라홀릭 게스트하우스(베이스워터 빌리지)입니다. 💵 금액은 2026년 12월 성수기 구글 최저가 기준의 대략치, 🚗 차로 N분은 오라홀릭 출발·교통 상황 기준의 대략치로 실제와 다를 수 있습니다.
     <div class="legend-row">
       <span><i style="background:#E53935"></i>1~10위 고가</span>
       <span><i style="background:#F59E0B"></i>11~20위 중가</span>
@@ -2020,7 +2135,8 @@ function renderList() {
         </div>
       </article>
     `;
-  }).join("");
+  }).join("") + `
+    <p class="list-foot">요금은 2026년 12월 성수기 구글 최저가 기준의 대략치입니다. 차로 N분은 오라홀릭 게스트하우스 출발·교통 상황 기준의 대략치로, 시즌·객실·교통 상황에 따라 실제와 달라질 수 있습니다.</p>`;
 
   grid.querySelectorAll("[data-pin]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2044,7 +2160,7 @@ function switchView(mode) {
     btnMap.classList.add("active");
     btnList.classList.remove("active");
     listView.classList.remove("open");
-    setTimeout(() => map.invalidateSize(), 60);
+    setTimeout(() => { map.invalidateSize(); scheduleLayout(); }, 60);
   }
 }
 
@@ -2083,13 +2199,17 @@ document.querySelectorAll("#mapLegend button").forEach(btn => {
   btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
 });
 
-map.on("zoomend", () => renderMarkers());
 map.on("click", () => closeSheet());
+map.on("moveend", scheduleLayout);
+map.on("zoomend", scheduleLayout);
+map.on("resize", scheduleLayout);
+window.addEventListener("resize", scheduleLayout);
+window.addEventListener("orientationchange", scheduleLayout);
 
+const allBounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
+map.fitBounds(allBounds, { padding: [20, 20], maxZoom: 14 });
 renderMarkers();
 renderList();
-const allBounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
-map.fitBounds(allBounds, { padding: [18, 18], maxZoom: 14 });
 </script>
 </body>
 </html>

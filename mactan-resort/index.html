@@ -500,7 +500,7 @@
 
   <main class="main">
     <div id="map"></div>
-    <div class="map-hint" id="mapHint">핀을 누르면 요금·길찾기가 열려요 · 확대하면 이름 표시</div>
+    <div class="map-hint" id="mapHint">핀을 누르면 요금·길찾기가 열려요</div>
 
     <section class="sheet" id="sheet" aria-live="polite"></section>
 
@@ -1137,7 +1137,9 @@ const map = L.map("map", {
   zoom: 13,
   zoomControl: false,
   zoomSnap: 0.25,
-  zoomDelta: 0.5
+  zoomDelta: 0.5,
+  maxBounds: [[10.17, 123.86], [10.40, 124.15]],
+  maxBoundsViscosity: 0.6
 });
 
 L.control.zoom({ position: "topright" }).addTo(map);

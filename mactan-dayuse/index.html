@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>세부 막탄 리조트 데이유즈 맵 | 오라홀릭 엄선 1~8위</title>
 <meta name="description" content="숙박 없이 즐기는 세부 막탄 리조트 데이유즈! 오라홀릭이 고른 고급·인기 5곳 + 가성비·현지 3곳의 평일·주말 요금, 소아 요금, 포함 사항, 이용 시간, 예약 방법을 지도에서 한눈에 확인하세요.">
 <meta property="og:title" content="세부 막탄 리조트 데이유즈 맵 | 오라홀릭 엄선 1~8위">
@@ -11,20 +12,25 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
-    --teal: #0E6E6A;
-    --teal-dark: #094E4B;
-    --teal-soft: #E6F4F3;
-    --bg: #F6F8F9;
-    --card: #FFFFFF;
-    --text: #18222B;
-    --muted: #5C6B77;
-    --border: #E2E8EE;
-    --lux: #1E3A8A;
-    --value: #059669;
-    --layover: #0284C7;
-    --home: #0E6E6A;
+    /* 오라홀릭 팔레트 */
+    --teal: #0b6e6b;
+    --teal-deep: #074f4d;
+    --teal-soft: #e3efec;
+    --bg: #eef6f5;
+    --card: #ffffff;
+    --ink: #10272b;
+    --text: #16333a;
+    --muted: #4c666b;
+    --line: #cfe0dc;
+    --coral: #c2412b;
+    --coral-bg: #fdeee7;
+    --green: #1c6b43;
+    --green-bg: #e6f3ea;
+    --amber: #8a5603;
+    --amber-bg: #fdf3dc;
+    --shadow: 0 8px 24px rgba(7, 79, 77, 0.10);
 
-    /* 데이유즈 등급 2색 */
+    /* 데이유즈 등급 2색 (순위 색은 기존과 동일) */
     --prem: #CC3F3F;
     --prem-ink: #FFFFFF;
     --val: #157A4A;
@@ -32,14 +38,18 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
   html, body {
     margin: 0;
     padding: 0;
     height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: var(--ink);
     background: var(--bg);
     overflow: hidden;
+    word-break: keep-all;
   }
 
   .app {
@@ -50,55 +60,55 @@
     position: relative;
   }
 
+  /* ── 헤더 ────────────────────────────────────────────── */
   .header {
     background: var(--card);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 12px 7px;
+    border-bottom: 1px solid var(--line);
+    padding: 9px 13px 8px;
     z-index: 1000;
     flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(7, 79, 77, 0.05);
   }
 
   .header-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 7px;
+    gap: 10px;
+    margin-bottom: 8px;
   }
 
   .brand { display: flex; flex-direction: column; min-width: 0; }
 
   .brand-title {
-    font-size: 15.5px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text);
+    font-size: 17.5px;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    color: var(--ink);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.2;
   }
 
   .brand-sub {
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 600;
     color: var(--muted);
-    margin-top: 1px;
+    margin-top: 2px;
     line-height: 1.3;
-    white-space: normal;
-  }
-
-  @media (max-width: 420px) {
-    .brand-title { font-size: 15px; }
+    letter-spacing: -0.02em;
   }
 
   .view-toggle {
     display: flex;
     background: var(--bg);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
-    padding: 2px;
+    padding: 3px;
     flex-shrink: 0;
   }
 
@@ -106,46 +116,64 @@
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 8px 15px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.15s ease;
+    letter-spacing: -0.02em;
+    min-height: 36px;
   }
 
   .view-btn.active { background: var(--teal); color: #fff; }
 
   .chips {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 1px;
+    margin: 0 -2px;
+    padding-left: 2px;
+    padding-right: 2px;
   }
   .chips::-webkit-scrollbar { display: none; }
-  .chips + .chips { margin-top: 5px; }
+  .chips + .chips { margin-top: 6px; }
+
+  /* 등급 3종은 폭을 같게 나눠 잘리지 않게 한다 */
+  #chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
 
   .chip {
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--line);
     background: #fff;
     color: var(--text);
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 8px;
     border-radius: 999px;
     white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 5px;
     flex-shrink: 0;
     transition: all 0.15s ease;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
+    min-height: 34px;
+    overflow: hidden;
   }
 
   .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .chip.active .chip-dot { box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85); }
+  .chip.active .chip-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); }
 
   .chip-dot {
     display: inline-block;
@@ -155,29 +183,29 @@
     flex-shrink: 0;
   }
 
-  .chips-row2 .chip { font-size: 11.5px; padding: 4px 8px; color: var(--muted); }
+  #chips .chip { font-size: 12.5px; padding: 7px 6px; }
+
+  .chips-row2 .chip { font-size: 12px; padding: 6px 11px; color: #33555a; min-height: 32px; }
   .chips-row2 .chip.active { color: #fff; }
 
   .cafe-banner {
     display: flex;
     align-items: center;
     gap: 8px;
-    max-width: 560px;
     margin-top: 7px;
-    padding: 5px 7px 5px 10px;
-    border-radius: 10px;
+    padding: 7px 7px 7px 11px;
+    border-radius: 11px;
     background: var(--teal-soft);
-    border: 1px solid #CFE9E7;
-    color: var(--teal-dark);
+    border: 1px solid #c4e2de;
+    color: var(--teal-deep);
     text-decoration: none;
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    transition: background 0.15s ease;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
 
-  .cafe-banner:active { background: #D7EDEB; }
+  .cafe-banner:active { background: #d5eae6; }
 
   .cafe-banner-text {
     flex: 1;
@@ -194,27 +222,27 @@
     gap: 2px;
     background: var(--teal);
     color: #fff;
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 4px 8px;
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 6px 10px;
     border-radius: 999px;
     white-space: nowrap;
   }
 
-  /* 바텀시트 하단 카페 안내(한 줄) */
+  /* 바텀시트 하단 카페 안내 */
   .sheet-cafe {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 10px;
-    padding: 7px 8px 7px 10px;
-    border-radius: 10px;
+    margin-top: 14px;
+    padding: 10px 10px 10px 13px;
+    border-radius: 12px;
     background: var(--teal-soft);
-    border: 1px solid #CFE9E7;
-    font-size: 11.5px;
-    font-weight: 600;
+    border: 1px solid #c4e2de;
+    font-size: 13px;
+    font-weight: 700;
     line-height: 1.3;
-    color: #2F5F5C;
+    color: #245b57;
   }
 
   .sheet-cafe span { flex: 1; min-width: 0; }
@@ -227,42 +255,39 @@
     background: var(--teal);
     color: #fff;
     text-decoration: none;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 6px 9px;
+    font-size: 12.5px;
+    font-weight: 900;
+    padding: 8px 12px;
     border-radius: 999px;
     white-space: nowrap;
+    min-height: 36px;
   }
-
-  .sheet-cafe a:active { background: var(--teal-dark); }
 
   .main { flex: 1; position: relative; overflow: hidden; }
 
-  #map { width: 100%; height: 100%; z-index: 1; }
+  #map { width: 100%; height: 100%; z-index: 1; background: #dfeae7; }
 
+  /* ── 지도 핀 ─────────────────────────────────────────── */
   .pin-wrap { background: transparent; border: 0; }
   .pin-anchor { position: relative; width: 0; height: 0; }
 
-  /* 순위 핀 공통 색 */
   .pin-prem { --pin-bg: var(--prem); --pin-ink: var(--prem-ink); }
   .pin-val { --pin-bg: var(--val); --pin-ink: var(--val-ink); }
-  .pin-home { --pin-bg: #0F2A47; --pin-ink: #fff; }
+  .pin-home { --pin-bg: #10314f; --pin-ink: #fff; }
 
-  /* 실제 위치 표시점 */
   .pin-tip {
     position: absolute;
     left: 0;
     top: 0;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--pin-bg);
     border: 1.5px solid #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     transform: translate(-50%, -50%);
   }
 
-  /* 위치점 → 이름표 연결선 */
   .pin-leader {
     position: absolute;
     left: 0;
@@ -277,65 +302,117 @@
     top: 0;
     display: inline-flex;
     align-items: center;
-    height: 19px;
-    padding: 0 6px;
-    /* 손가락 탭 영역을 위아래로만 살짝 넓힌다(라벨끼리 맞닿지 않게 4px) */
+    height: 27px;
+    padding: 0 10px;
     touch-action: manipulation;
     border-radius: 999px;
     background: var(--pin-bg);
     color: var(--pin-ink);
-    font-size: 10.5px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 900;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.26);
-    border: 1.5px solid #fff;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.32);
+    border: 2px solid #fff;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     transform: translate(-50%, -50%);
-    transition: box-shadow 0.15s ease;
-  }
-
-  .pin-pill::before {
-    content: "";
-    position: absolute;
-    left: -2px;
-    right: -2px;
-    top: -4px;
-    bottom: -4px;
-    border-radius: 999px;
-    background: transparent;
+    transition: box-shadow 0.15s ease, transform 0.1s ease;
+    cursor: pointer;
   }
 
   .pin-pill.pin-home {
-    height: 20px;
-    padding: 0 8px;
-    font-size: 10.5px;
-    background: var(--pin-bg);
+    height: 28px;
+    padding: 0 11px;
+    font-size: 14px;
   }
 
   .pin-pill.selected {
-    box-shadow: 0 0 0 2.5px rgba(15, 23, 42, 0.6), 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 3px rgba(16, 39, 43, 0.75), 0 5px 14px rgba(0, 0, 0, 0.4);
+    z-index: 5;
   }
 
+  /* ── 지도 위 안내/범례 ───────────────────────────────── */
+  .map-hint {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 39, 43, 0.86);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    z-index: 700;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    letter-spacing: -0.02em;
+  }
+
+  .map-legend {
+    position: absolute;
+    left: 9px;
+    bottom: 12px;
+    z-index: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 3px 12px rgba(16, 24, 40, 0.14);
+  }
+
+  .map-legend button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: #33555a;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    min-height: 20px;
+  }
+
+  .map-legend button i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .map-legend button.on { color: var(--ink); }
+
+  /* ── 바텀시트 ─────────────────────────────────────────── */
   .sheet {
     position: absolute;
     left: 10px;
     right: 10px;
     bottom: 10px;
-    max-width: 540px;
+    max-width: 560px;
     margin: 0 auto;
     background: var(--card);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.22);
-    border: 1px solid var(--border);
-    padding: 14px 15px calc(15px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px;
+    box-shadow: 0 -4px 34px rgba(16, 24, 40, 0.26);
+    border: 1px solid var(--line);
+    padding: 16px 17px calc(18px + env(safe-area-inset-bottom, 0px));
     z-index: 900;
-    max-height: calc(100% - 20px);
+    max-height: min(78vh, calc(100% - 18px));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     transform: translateY(120%);
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .sheet.open { transform: translateY(0); }
@@ -351,131 +428,137 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: 7px;
+    margin-bottom: 8px;
   }
 
   .rank-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    min-width: 36px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 7px;
+    gap: 3px;
+    min-width: 46px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 9px;
     background: var(--pin-bg);
     color: var(--pin-ink);
-    font-size: 11.5px;
+    font-size: 14.5px;
     font-weight: 900;
     letter-spacing: -0.03em;
-    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.14);
+    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.16);
   }
 
   .rank-badge.badge-prem { --pin-bg: var(--prem); --pin-ink: var(--prem-ink); }
   .rank-badge.badge-val { --pin-bg: var(--val); --pin-ink: var(--val-ink); }
-  .rank-badge.badge-home { --pin-bg: #0F2A47; --pin-ink: #fff; }
+  .rank-badge.badge-home { --pin-bg: #10314f; --pin-ink: #fff; }
 
   .tier-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #334155;
-    background: #EEF2F6;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #2c4b50;
+    background: var(--teal-soft);
     white-space: nowrap;
+    letter-spacing: -0.02em;
   }
 
   .tier-tag i {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--pin-bg);
     display: inline-block;
   }
 
-  .sheet-cat {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 0 8px;
-    border-radius: 7px;
-    color: #fff;
-  }
-
   .sheet-title {
     margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -0.04em;
+    color: var(--ink);
   }
 
   .sheet-en {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--muted);
-    margin-top: 2px;
-    line-height: 1.3;
+    margin-top: 4px;
+    line-height: 1.35;
+    font-weight: 600;
   }
 
-  .sheet-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .sheet-sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; font-weight: 600; line-height: 1.35; }
+  .sheet-sub b { color: var(--ink); }
 
   .sheet-close {
-    border: 0;
+    border: 1.5px solid var(--line);
     background: var(--bg);
-    color: var(--muted);
-    width: 28px;
-    height: 28px;
+    color: #3c5a5f;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    font-size: 16px;
+    font-size: 19px;
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
   }
 
-  .meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin: 8px 0 8px;
-    font-size: 12.5px;
-    color: var(--text);
+  /* 핵심 한 줄 요약 */
+  .verdict {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: var(--coral-bg);
+    border-left: 5px solid var(--prem);
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #63301f;
+    letter-spacing: -0.02em;
   }
 
-  .rating { font-weight: 700; color: #D97706; }
-  .price { font-weight: 800; color: var(--teal-dark); }
-  .drive { color: var(--muted); font-weight: 600; }
-  .rank-note { color: var(--muted); font-weight: 700; }
+  .verdict.is-value {
+    background: var(--green-bg);
+    border-left-color: var(--val);
+    color: #1c4630;
+  }
 
-  .menus { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-
-  .menu-tag {
+  .verdict.is-home {
     background: var(--teal-soft);
-    color: var(--teal-dark);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 6px;
+    border-left-color: var(--teal);
+    color: #17433f;
   }
 
-  /* 데이유즈 요금표 (평일·주말 × 성인·소아) */
+  /* 데이유즈 요금 박스 */
+  .price-box {
+    background: #f2f8f6;
+    border: 1.5px solid #d7e7e2;
+    border-radius: 15px;
+    padding: 13px 13px 11px;
+    margin: 13px 0 0;
+  }
+
   .rates {
     display: grid;
-    grid-template-columns: 32px 1fr 1fr;
-    gap: 5px;
-    margin: 2px 0 6px;
+    grid-template-columns: 46px 1fr 1fr;
+    gap: 7px;
+    align-items: stretch;
   }
 
   .rates .rh {
-    font-size: 10.5px;
-    font-weight: 800;
-    color: #6B7A87;
+    font-size: 13px;
+    font-weight: 900;
+    color: #4a6266;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -483,249 +566,452 @@
   }
 
   .rates .rl {
-    font-size: 11px;
-    font-weight: 800;
-    color: #475569;
+    font-size: 14px;
+    font-weight: 900;
+    color: #2c4b50;
     display: flex;
     align-items: center;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   .rates .rc {
-    background: #F7F9FA;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 4px 3px 3px;
+    background: #fff;
+    border: 1.5px solid #dbe8e4;
+    border-radius: 11px;
+    padding: 8px 6px 7px;
     text-align: center;
-    line-height: 1.15;
+    line-height: 1.2;
   }
 
   .rates .rc b {
     display: block;
-    font-size: 12.5px;
-    font-weight: 800;
-    color: #0F172A;
-    letter-spacing: -0.03em;
+    font-size: 19px;
+    font-weight: 900;
+    color: #0d2b30;
+    letter-spacing: -0.045em;
     white-space: nowrap;
   }
 
   .rates .rc i {
+    display: block;
     font-style: normal;
-    font-size: 9.5px;
+    font-size: 11.5px;
+    font-weight: 700;
     color: var(--muted);
     white-space: nowrap;
+    margin-top: 2px;
   }
 
-  .rates .rc.wk { background: #FBF4F4; border-color: #EFD2D2; }
+  .rates .rc.wk { background: #fdf4f2; border-color: #f0d5cd; }
 
   .rate-rule {
-    font-size: 10.5px;
-    color: var(--muted);
-    line-height: 1.4;
-    margin: -2px 0 7px;
+    font-size: 13.5px;
+    color: #3f5a5e;
+    line-height: 1.5;
+    margin: 10px 1px 0;
+    font-weight: 600;
   }
 
-  .rate-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px 10px;
-    font-size: 11.5px;
-    color: #334155;
-    margin: 0 0 7px;
-    font-weight: 700;
-    line-height: 1.35;
+  /* 이용 시간·식사·차량·위치 */
+  .facts {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 9px 10px;
+    margin: 14px 0 0;
+    font-size: 14.5px;
+    line-height: 1.45;
   }
 
-  .rate-facts b { color: var(--teal-dark); }
+  .facts dt {
+    font-weight: 900;
+    color: var(--teal-deep);
+    font-size: 13.5px;
+    letter-spacing: -0.02em;
+    padding-top: 1px;
+  }
+
+  .facts dd { margin: 0; color: var(--ink); font-weight: 600; }
+
+  .menus { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 0; }
+
+  .menu-tag {
+    background: var(--teal-soft);
+    color: #1b5350;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    letter-spacing: -0.02em;
+  }
 
   .sheet-note {
-    font-size: 13px;
-    line-height: 1.45;
-    color: #334155;
-    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #1e3d43;
+    margin: 13px 0 0;
+    font-weight: 500;
   }
+
+  .fit {
+    margin: 12px 0 0;
+    background: var(--green-bg);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #1c4630;
+    font-weight: 600;
+  }
+
+  .fit b { color: var(--green); font-weight: 900; margin-right: 4px; }
+
+  .reserve {
+    margin: 13px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1e3d43;
+    font-weight: 600;
+    background: #f7faf9;
+    border: 1px dashed #cfe0dc;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .reserve b { color: var(--teal-deep); font-weight: 900; margin-right: 4px; }
 
   .sheet-foot {
-    font-size: 10.5px;
-    line-height: 1.45;
-    color: #6B7A87;
-    margin: 0 0 2px;
-  }
-
-  .list-foot {
-    max-width: 680px;
-    margin: 14px auto 0;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.55;
-    color: var(--muted);
+    color: #5d757a;
+    margin: 11px 0 0;
+    font-weight: 500;
   }
 
-  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
-  .actions.two { grid-template-columns: 1fr 1fr; }
+  /* 큰 버튼 */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 15px;
+  }
+
+  .actions .btn-wide { grid-column: 1 / -1; }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
     text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 9px 6px;
-    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 900;
+    height: 48px;
+    padding: 0 10px;
+    border-radius: 14px;
     text-align: center;
     cursor: pointer;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--teal);
     background: #fff;
-    color: var(--text);
+    color: var(--teal-deep);
+    letter-spacing: -0.03em;
+    font-family: inherit;
+    white-space: nowrap;
   }
 
   .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .btn-soft { background: var(--bg); }
+  .btn-soft { background: #f4f9f8; border-color: #cfe0dc; color: #204a4c; }
 
-  @media (max-width: 420px) {
-    .btn { font-size: 11.5px; padding: 9px 3px; gap: 3px; }
-  }
-
+  /* ── 목록 화면 ────────────────────────────────────────── */
   .list-view {
     position: absolute;
     inset: 0;
     background: var(--bg);
     overflow-y: auto;
-    padding: 12px 12px 28px;
+    padding: 0 12px 34px;
     z-index: 800;
     display: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .list-view.open { display: block; }
 
-  .list-grid {
-    max-width: 680px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .list-inner { max-width: 700px; margin: 0 auto; }
+
+  .list-head { padding: 16px 2px 4px; }
+
+  .list-h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .list-sub {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 600;
   }
 
   .list-note {
-    max-width: 680px;
-    margin: 0 auto 8px;
-    font-size: 11.5px;
-    line-height: 1.5;
+    margin: 0 2px 12px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--muted);
+    font-weight: 500;
   }
 
-  .list-note b { color: var(--text); }
+  .list-note b { color: var(--ink); font-weight: 800; }
 
   .legend-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 10px;
-    margin-top: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #334155;
+    gap: 6px 12px;
+    margin-top: 7px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #33555a;
   }
 
-  .legend-row span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend-row span { display: inline-flex; align-items: center; gap: 5px; }
 
   .legend-row i {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     display: inline-block;
   }
 
-  .place-card {
+  /* 한눈에 보는 빠른 요약표 */
+  .quick {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px 14px;
-    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 13px 12px 8px;
+    margin: 12px 0 18px;
+    box-shadow: var(--shadow);
   }
 
-  .place-card-top {
+  .quick-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 9px;
+  }
+
+  .quick-h b {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .quick-h span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+  .qrow {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 9px;
+    align-items: center;
+    background: #fff;
+    border: 0;
+    border-top: 1px solid #e6efec;
+    padding: 10px 2px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .qrow:first-of-type { border-top: 0; }
+  .qrow:active { background: #f4f9f8; }
+
+  .qno {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--prem);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+
+  .qrow.is-value .qno { background: var(--val); }
+
+  .qmain { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+  .qname {
+    font-size: 15.5px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qfeat {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qpr {
+    text-align: right;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #0d2b30;
+  }
+
+  .qpr i {
+    display: block;
+    font-style: normal;
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 1px;
+    letter-spacing: -0.02em;
+  }
+
+  .list-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .place-card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 16px 17px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 12px;
+  }
+
+  .card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .place-pin-btn {
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--teal-dark);
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 9px;
-    border-radius: 8px;
+  .map-link {
+    border: 1.5px solid var(--teal);
+    background: #fff;
+    color: var(--teal-deep);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 0 12px;
+    height: 36px;
+    border-radius: 11px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-  }
-
-  .map-legend {
-    position: absolute;
-    left: 8px;
-    bottom: 12px;
-    z-index: 700;
-    display: flex;
-    flex-direction: column;
+    display: inline-flex;
+    align-items: center;
     gap: 3px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 6px 8px;
-    box-shadow: 0 3px 10px rgba(16, 24, 40, 0.12);
+    letter-spacing: -0.02em;
   }
 
-  .map-legend button {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    margin: 0;
+  .card-title {
+    margin: 10px 0 0;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .card-en {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* 출발 전 체크리스트 */
+  .check-panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 16px 8px;
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .check-panel h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+  }
+
+  .check-panel .sub {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  .check { list-style: none; margin: 0; padding: 0; }
+
+  .check li {
+    position: relative;
+    padding: 0 0 0 34px;
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #1e3d43;
+    font-weight: 500;
+  }
+
+  .check li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-weight: 900;
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 800;
-    color: #334155;
-    letter-spacing: -0.02em;
-    cursor: pointer;
-    white-space: nowrap;
+    justify-content: center;
+    font-size: 14px;
   }
 
-  .map-legend button i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
-  }
+  .check li b { color: var(--ink); font-weight: 900; }
 
-  .map-legend button.on { color: #0F172A; }
-
-  .map-hint {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(24, 34, 43, 0.82);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 6px 11px;
-    border-radius: 999px;
-    z-index: 700;
-    pointer-events: none;
-    white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  .list-foot {
+    margin: 18px 2px 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    font-weight: 500;
   }
 
   .leaflet-control-attribution {
     font-size: 10px !important;
-    background: rgba(255,255,255,0.75) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
   }
 </style>
 </head>
@@ -734,8 +1020,8 @@
   <header class="header">
     <div class="header-top">
       <div class="brand">
-        <div class="brand-title">🏖️ 세부 막탄 리조트 데이유즈 맵</div>
-        <div class="brand-sub">오라홀릭 엄선 1~8위 · 고급 5곳 + 가성비·현지 3곳</div>
+        <div class="brand-title">🏖️ 막탄 리조트 데이유즈</div>
+        <div class="brand-sub">오라홀릭 엄선 1~8위 · 숙박 없이 하루</div>
       </div>
       <div class="view-toggle" role="tablist" aria-label="보기 전환">
         <button type="button" class="view-btn active" id="btnMapView">지도</button>
@@ -744,22 +1030,22 @@
     </div>
     <div class="chips" id="chips" role="group" aria-label="등급 필터">
       <button type="button" class="chip active" data-filter="all">전체 8</button>
-      <button type="button" class="chip" data-filter="cat:premium"><span class="chip-dot" style="background:#CC3F3F"></span>✨ 고급·인기 1~5위</button>
-      <button type="button" class="chip" data-filter="cat:value"><span class="chip-dot" style="background:#157A4A"></span>💰 가성비·현지 6~8위</button>
+      <button type="button" class="chip" data-filter="cat:premium"><span class="chip-dot" style="background:#CC3F3F"></span>고급 1~5위</button>
+      <button type="button" class="chip" data-filter="cat:value"><span class="chip-dot" style="background:#157A4A"></span>가성비 6~8위</button>
     </div>
     <div class="chips chips-row2" id="chipsCat" role="group" aria-label="실용 필터">
-      <button type="button" class="chip" data-filter="meal:1">식사·크레딧 포함</button>
-      <button type="button" class="chip" data-filter="walkin:1">당일 워크인 OK</button>
+      <button type="button" class="chip" data-filter="meal:1">🍽 식사·크레딧 포함</button>
+      <button type="button" class="chip" data-filter="walkin:1">🚶 당일 워크인 OK</button>
     </div>
     <a class="cafe-banner" href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">
-      <span class="cafe-banner-text">☕ 세부 여행 정보, 오라홀릭 카페에서 만나요</span>
+      <span class="cafe-banner-text">☕ 세부 여행 정보, 오라홀릭 카페에서</span>
       <span class="cafe-banner-go">바로가기 ›</span>
     </a>
   </header>
 
   <main class="main">
     <div id="map"></div>
-    <div class="map-hint" id="mapHint">번호는 추천 순위 · 핀을 눌러 데이유즈 요금 확인</div>
+    <div class="map-hint" id="mapHint">번호는 추천 순위 · 핀을 눌러 요금 확인</div>
     <div class="map-legend" id="mapLegend" aria-label="등급 범례">
       <button type="button" data-filter="cat:premium"><i style="background:#CC3F3F"></i>고급·인기 1~5</button>
       <button type="button" data-filter="cat:value"><i style="background:#157A4A"></i>가성비·현지 6~8</button>
@@ -768,8 +1054,27 @@
     <section class="sheet" id="sheet" aria-live="polite"></section>
 
     <section class="list-view" id="listView">
-      <p class="list-note" id="listNote"></p>
-      <div class="list-grid" id="listGrid"></div>
+      <div class="list-inner">
+        <div class="list-head">
+          <h1 class="list-h1">막탄 데이유즈 1~8위</h1>
+          <p class="list-sub">숙박 없이 풀·비치·식사만 하루. 오라홀릭 출발 기준으로 골랐어요.</p>
+        </div>
+        <div id="quickWrap"></div>
+        <div class="list-note" id="listNote"></div>
+        <div class="list-grid" id="listGrid"></div>
+        <section class="check-panel" aria-labelledby="check-h">
+          <h2 id="check-h">출발 전 체크리스트</h2>
+          <p class="sub">데이유즈는 프로모·블랙아웃으로 가격이 자주 바뀌어요. 이 다섯 가지만 확인하면 현장에서 당황할 일이 없습니다.</p>
+          <ul class="check">
+            <li><b>방문 날짜를 정해 가격 확인</b> — 특히 크림슨·블루워터·제이파크는 아동요금이 출처마다 달라요. 외국인 요금이 따로 있는지도 함께 물어보세요.</li>
+            <li><b>아동 나이 기준 확인</b> — 무료·반액 기준이 리조트마다 달라요. 플랜테이션베이는 유아도 반액입니다.</li>
+            <li><b>타월·라커 보증금은 현금으로</b> — ₱500 보증금 안내가 여럿이고, 블루워터는 타월이 유료(실부담 ₱100)라 타월 지참이 나아요.</li>
+            <li><b>외부 음식 반입 금지</b> — 크림슨·블루워터 등 대부분 금지예요. 포함된 크레딧·뷔페로 해결하세요.</li>
+            <li><b>귀가 차량 미리 생각</b> — 샹그릴라·두짓타니는 이동이 길어요. Grab 호출이 몰리는 시간대를 피하거나 일찍 나오세요.</li>
+          </ul>
+        </section>
+        <p class="list-foot" id="listFoot"></p>
+      </div>
     </section>
   </main>
 </div>
@@ -795,8 +1100,8 @@ const CATEGORIES = {
 };
 
 const GROUPS = {
-  "premium": { label: "고급·인기 1~5위", short: "고급", color: "#CC3F3F", emoji: "✨" },
-  "value":   { label: "가성비·현지 6~8위", short: "가성비", color: "#157A4A", emoji: "💰" }
+  "premium": { label: "고급·인기 1~5위", short: "고급·인기", color: "#CC3F3F", emoji: "✨" },
+  "value":   { label: "가성비·현지 6~8위", short: "가성비·현지", color: "#157A4A", emoji: "💰" }
 };
 
 const PLACES = [
@@ -843,6 +1148,9 @@ const PLACES = [
       "비동력 해양스포츠 10% 할인"
     ],
     "note": "막탄 대표 5성. 350m 백사장과 해양보호구역 스노클링이 최고 장점이에요. 아이와 함께라면 Adventure Zone·E-Zone(별도 요금)도.",
+    "verdict": "350m 백사장과 해양보호구역 스노클링이 강점인 막탄 대표 5성 리조트예요.",
+    "feat": "백사장·스노클링",
+    "fit": "아이와 바다에서 놀고 스노클링까지 하고 싶은 날에 맞아요.",
     "ticketUrl": "https://www.google.com/search?q=Shangri-La+Mactan+Beach+Buddies+day+pass+rate&hl=ko",
     "sources": [
       "https://www.navicebuph.com/cebu-resort-day-use-hotel-mactan-sea-guide/ (2026-12-06 갱신, 공식 사이트 확인)",
@@ -883,6 +1191,9 @@ const PLACES = [
       "타월·식사 쿠폰"
     ],
     "note": "아이 물놀이 1순위. 슬라이드·파도풀이 있고 점심까지 포함돼요. 오라홀릭에서 차로 6분으로 가장 가깝습니다.",
+    "verdict": "슬라이드와 파도풀이 있는 워터파크에 점심까지 포함된, 아이 만족도 1위예요.",
+    "feat": "워터파크+점심",
+    "fit": "아이가 물놀이를 하루 종일 하고 싶어 하는 날에 맞아요. 오라홀릭에서 차로 6분이에요.",
     "ticketUrl": "https://jparkislandresort.co.kr/page/customer/faq?cate=%EA%B8%B0%ED%83%80+%EC%9D%B4%EC%9A%A9%EC%95%88%EB%82%B4",
     "sources": [
       "https://jparkislandresort.co.kr/page/customer/faq?cate=기타 이용안내 (공식 홈페이지 FAQ, 3,500/1,750 확인)",
@@ -922,6 +1233,9 @@ const PLACES = [
       "월클라이밍·샤워·탈의실"
     ],
     "note": "바다처럼 넓은 라군이 중심. 점심과 액티비티가 다 포함돼 하루 알차게 쓰기 좋아요. 평일·주말 요금이 같습니다.",
+    "verdict": "바다처럼 넓은 라군에 점심과 액티비티까지 묶인 체험형 패키지예요.",
+    "feat": "라군+액티비티",
+    "fit": "수영만이 아니라 자전거와 카약, 암벽등반까지 해보고 싶은 날에 맞아요.",
     "ticketUrl": "https://plantationbay.com/rooms/daytripper-adventure/",
     "sources": [
       "https://plantationbay.com/rooms/daytripper-adventure/ (공식 페이지, ₱2,500 nett·0~12세 50%)",
@@ -963,6 +1277,9 @@ const PLACES = [
       "토요일 폼파티 15~18시"
     ],
     "note": "인피니티풀이 가장 예쁜 곳. 크레딧이 커서 점심·음료가 사실상 포함이고, 토요일 폼파티는 아이들이 좋아해요.",
+    "verdict": "인피니티풀이 가장 예쁘고 크레딧이 커서 식사가 사실상 포함이에요.",
+    "feat": "인피니티풀·크레딧",
+    "fit": "부모는 크레딧으로 비치클럽 식사를, 아이는 수영과 토요 폼파티를 좋아하는 날에 맞아요.",
     "ticketUrl": "https://whyqueue.shop/member/redemption/28334",
     "sources": [
       "https://whyqueue.shop/member/redemption/28334 (크림슨 공식 e-스토어, 평일 ₱3,000·크레딧 ₱2,500)",
@@ -1002,6 +1319,9 @@ const PLACES = [
       "타월·샤워·탈의실·와이파이"
     ],
     "note": "해질녘 인피니티풀 뷰가 최고. 요일에 따라 식사가 달라지고, 15~22시 나이트유즈도 있어요.",
+    "verdict": "해질녘 인피니티풀 뷰와 요일별 식사 구성이 좋은데, 이동이 가장 길어요.",
+    "feat": "요일별 식사",
+    "fit": "토요일 뷔페나 일요일 타이 세트처럼 식사가 좋은 날, 이른 출발이 가능하면 더 좋아요.",
     "ticketUrl": "https://www.dusit.com/dusitthani-mactancebu/specialoffers/day-use-and-night-use/",
     "sources": [
       "https://www.dusit.com/dusitthani-mactancebu/specialoffers/day-use-and-night-use/ (공식, ₱2,150 nett부터)",
@@ -1040,6 +1360,9 @@ const PLACES = [
       "타월 이용료 ₱100(보증금 ₱500)"
     ],
     "note": "가성비 1순위. 점심 뷔페까지 포함된 가격이 가장 합리적이고 오라홀릭에서 차로 9분입니다.",
+    "verdict": "점심 뷔페까지 포함된 가격이 가장 합리적인 가성비 1순위예요.",
+    "feat": "뷔페 가성비",
+    "fit": "가성비로 점심까지 챙기고 싶은 날에 맞아요. 오라홀릭에서 차로 9분이에요.",
     "ticketUrl": "https://bluewatermaribago.com.ph/faq/",
     "sources": [
       "https://bluewatermaribago.com.ph/faq/ (공식 FAQ, 평일 ₱1,800·주말/공휴일 ₱2,000)",
@@ -1079,6 +1402,9 @@ const PLACES = [
       "타월 대여 ₱500(₱400 환불)"
     ],
     "note": "스페인풍 한적한 리조트. 점심이 포함된 가성비 좋은 곳이고, 현재 ₱1,450 프로모(12/15까지 예약, 2027/11/30까지 사용)도 있어요.",
+    "verdict": "스페인풍으로 한적하고 세트런치가 포함된 조용한 하루를 보낼 수 있어요.",
+    "feat": "한적한 가성비",
+    "fit": "사람 많은 리조트보다 조용한 곳에서 쉬고 싶은 날에 맞아요.",
     "ticketUrl": "https://costabellaresort.com/2024/day-use/",
     "sources": [
       "https://costabellaresort.com/2024/day-use/ (공식 Day Trip 페이지, 09:00~18:00·세트런치)",
@@ -1119,6 +1445,9 @@ const PLACES = [
       "현지 감성 소규모 리조트"
     ],
     "note": "오라홀릭에서 차로 7분, 8곳 중 가장 저렴해요. 크지 않은 현지 리조트라 붐비지 않고 점심이 무제한 메뉴로 나옵니다.",
+    "verdict": "8곳 중 가장 저렴하고 점심이 무제한 메뉴로 나오는 현지 리조트예요.",
+    "feat": "최저가·무제한런치",
+    "fit": "예산을 아끼면서 현지 감성으로 하루를 보내고 싶은 날에 맞아요. 오라홀릭에서 차로 7분이에요.",
     "ticketUrl": "https://www.whitesands.com.ph/daytourescapade.html",
     "sources": [
       "https://www.whitesands.com.ph/daytourescapade.html (공식 Day Use 페이지, 평일 ₱1,300·주말 ₱1,500·소아 6~11세)",
@@ -1144,12 +1473,16 @@ function won(p) {
   return "약 " + (p * RATE_KRW / 10000).toFixed(1) + "만";
 }
 
+function peso(v) {
+  return "₱" + v.toLocaleString();
+}
+
 const BASE = { lat: 10.28179, lng: 123.98061 };
 const TOTAL = PLACES.filter(p => p.cat !== "home").length;
-const PILL_H = 20;          // 이름표 높이(px)
+const PILL_H = 29;          // 이름표 높이(px, 테두리 포함)
 const LABEL_GAP = 8;        // 이름표 사이 최소 여백(px)
-const SAFE_INSET = 10;      // 지도 가장자리에서 이름표까지 안전 여백(px)
-const MAX_SHIFT = 130;      // 위치점에서 이름표를 밀어낼 수 있는 최대 거리(px)
+const SAFE_INSET = 9;       // 지도 가장자리에서 이름표까지 안전 여백(px)
+const MAX_SHIFT = 190;      // 위치점에서 이름표를 밀어낼 수 있는 최대 거리(px)
 
 let activeFilter = "all";
 let selectedId = null;
@@ -1192,8 +1525,8 @@ function pinHtml(place, isSelected) {
 
   const far = Math.abs(dx) > 3 || Math.abs(dy) > 3;
   const leader = `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
-    + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.55)" stroke-width="1.3"`
-    + `${far ? "" : ' style="display:none"'}/></svg>`;
+    + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(16,39,43,0.6)" stroke-width="1.5"`
+    + `${far ? "" : ' style="display:none"'} /></svg>`;
   const shift = `transform:translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px))`;
 
   const text = place.cat === "home" ? "🏡 오라홀릭" : `${place.rank}. ${place.short}`;
@@ -1214,11 +1547,11 @@ function createMarkerIcon(place, isSelected) {
 let measureCtx = null;
 const widthCache = new Map();
 function pillWidth(place) {
-  if (place.cat === "home") return 72;
   if (widthCache.has(place.id)) return widthCache.get(place.id);
   if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
-  measureCtx.font = '800 10.5px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", sans-serif';
-  const w = Math.ceil(measureCtx.measureText(`${place.rank}. ${place.short}`).width) + 15; // 좌우 패딩+테두리
+  measureCtx.font = '900 14px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif';
+  const text = place.cat === "home" ? "🏡 오라홀릭" : `${place.rank}. ${place.short}`;
+  const w = Math.ceil(measureCtx.measureText(text).width) + 24; // 좌우 패딩(10+10) + 테두리(2+2)
   widthCache.set(place.id, w);
   return w;
 }
@@ -1241,7 +1574,7 @@ function blockedRects() {
 }
 
 const RING_STEP = 3;
-const RING_ANGLES = 32;
+const RING_ANGLES = 36;
 const RING_COS = Array.from({ length: RING_ANGLES }, (_, i) => Math.cos((i / RING_ANGLES) * Math.PI * 2));
 const RING_SIN = Array.from({ length: RING_ANGLES }, (_, i) => Math.sin((i / RING_ANGLES) * Math.PI * 2));
 
@@ -1397,18 +1730,39 @@ function dirUrl(place) {
   return `https://www.google.com/maps/dir/?api=1&origin=${BASE.lat},${BASE.lng}&destination=${dest}${pid}&travelmode=driving`;
 }
 
-function ratesHtml(place) {
-  const cell = (v, txt, extra) => v
-    ? `<div class="rc${extra || ""}"><b>${txt || "₱" + v.toLocaleString()}</b><i>${txt ? "" : won(v)}</i></div>`
-    : `<div class="rc${extra || ""}"><b>-</b></div>`;
+function priceBoxHtml(place) {
+  const cell = (v, extra) => v
+    ? `<div class="rc${extra || ""}"><b>${peso(v)}</b><i>${won(v)}</i></div>`
+    : `<div class="rc${extra || ""}"><b>-</b><i>&nbsp;</i></div>`;
   return `
-    <div class="rates">
-      <div class="rh"></div><div class="rh">성인</div><div class="rh">소아</div>
-      <div class="rl">평일</div>${cell(place.wdA)}${cell(place.wdC, place.wdCText)}
-      <div class="rl">주말</div>${cell(place.weA, null, " wk")}${cell(place.weC, place.weCText, " wk")}
-    </div>
-    <p class="rate-rule">${place.childRule}</p>
-  `;
+    <div class="price-box">
+      <div class="rates">
+        <div class="rh"></div><div class="rh">성인</div><div class="rh">소아</div>
+        <div class="rl">평일</div>${cell(place.wdA)}${cell(place.wdC)}
+        <div class="rl">주말</div>${cell(place.weA, " wk")}${cell(place.weC, " wk")}
+      </div>
+      <p class="rate-rule">${place.childRule}</p>
+    </div>`;
+}
+
+function factsHtml(place) {
+  return `
+    <dl class="facts">
+      <dt>이용 시간</dt><dd>${place.hours}</dd>
+      <dt>식사</dt><dd>${place.mealLabel}</dd>
+      <dt>차로</dt><dd>오라홀릭에서 <b>${place.drive}분</b></dd>
+      <dt>위치</dt><dd>${place.area}</dd>
+    </dl>`;
+}
+
+function includesHtml(place) {
+  const tags = (place.includes || []).map(t => `<span class="menu-tag">${t}</span>`).join("");
+  return `<div class="menus">${tags}</div>`;
+}
+
+function ratioList(a, b) {
+  // 평일·주말 요금이 같을 때 요약표에 한 번만 적는다
+  return a === b ? `${peso(a)}<i>성인 · 평일=주말</i>` : `${peso(a)}<i>성인 · 평일</i>`;
 }
 
 function selectPlace(id, panTo = false) {
@@ -1433,50 +1787,44 @@ function selectPlace(id, panTo = false) {
     map.setView([place.lat - 0.004, place.lng], Math.max(map.getZoom(), 15.5), { animate: true });
   }
 
-  const catInfo = CATEGORIES[place.cat];
   const isHome = place.cat === "home";
   const gp = groupClass(place);
   const group = isHome ? null : GROUPS[place.cat];
-  const tagsHtml = (place.tags || []).map(t => `<span class="menu-tag">${t}</span>`).join("");
   const ratingLine = place.rating
     ? ` · ★ ${place.rating.toFixed(1)} (${place.reviews.toLocaleString()})`
     : "";
 
   const badgeHtml = isHome
-    ? `<span class="rank-badge badge-home">🏡 기준</span>`
+    ? `<span class="rank-badge badge-home">🏡 기준</span><span class="tier-tag">오라홀릭 기준 위치</span>`
     : `<span class="rank-badge badge-${gp}">${place.rank}위</span>
-       <span class="sheet-cat" style="background:${group.color}">${group.emoji} ${group.label}</span>`;
+       <span class="tier-tag" style="background:${group.color}14"><i style="background:${group.color}"></i>${group.label}</span>`;
 
   const bodyHtml = isHome
-    ? `<p class="sheet-note" style="margin-left:0;margin-top:5px">${place.note}</p>
-       <p class="sheet-foot">각 리조트까지의 차로 걸리는 시간은 오라홀릭 게스트하우스(베이스워터 빌리지) 출발 기준입니다. 교통 상황에 따라 달라질 수 있습니다.</p>
-       <div class="actions two">
+    ? `<p class="verdict is-home">${place.note}</p>
+       <div class="actions">
          <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
          <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 위치 보기</a>
-       </div>`
-    : `${ratesHtml(place)}
-       <div class="rate-facts">
-         <span>🕘 <b>${place.hours}</b></span>
-         <span>🚗 차로 <b>${place.drive}분</b></span>
-         <span>식사 · <b>${place.mealLabel}</b></span>
        </div>
-       <div class="menus">${tagsHtml}</div>
+       <p class="sheet-foot">각 리조트까지의 차로 걸리는 시간은 오라홀릭 게스트하우스(베이스워터 빌리지) 출발 기준입니다. 교통 상황에 따라 달라질 수 있습니다.</p>`
+    : `<p class="verdict${place.cat === "value" ? " is-value" : ""}">${place.verdict || place.note}</p>
+       ${priceBoxHtml(place)}
+       ${factsHtml(place)}
+       ${includesHtml(place)}
        <p class="sheet-note">${place.note}</p>
-       <p class="sheet-foot"><b>예약</b> · ${place.reserve}</p>
+       ${place.fit ? `<p class="fit"><b>이런 날에</b>${place.fit}</p>` : ""}
+       <p class="reserve"><b>예약</b>${place.reserve}</p>
        <p class="sheet-foot">요금·포함사항·이용시간은 2026년 12월 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 꼭 확인하세요.</p>
        <div class="actions">
          <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
          <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
-         <a class="btn btn-soft" href="${place.ticketUrl}" target="_blank" rel="noopener noreferrer">🎫 데이유즈 정보</a>
+         <a class="btn btn-soft btn-wide" href="${place.ticketUrl}" target="_blank" rel="noopener noreferrer">🎫 데이유즈 정보</a>
        </div>`;
 
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = `
     <div class="sheet-head">
       <div>
-        <div class="sheet-badges">
-          ${badgeHtml}
-        </div>
+        <div class="sheet-badges">${badgeHtml}</div>
         <h2 class="sheet-title">${place.ko}</h2>
         ${place.en ? `<div class="sheet-en">${place.en}</div>` : ""}
         <div class="sheet-sub">📍 ${place.area}${ratingLine}</div>
@@ -1489,6 +1837,7 @@ function selectPlace(id, panTo = false) {
       <a href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">☕ 카페 바로가기 <span aria-hidden="true">›</span></a>
     </div>
   `;
+  sheet.scrollTop = 0;
   sheet.classList.add("open");
   document.getElementById("closeSheet").addEventListener("click", closeSheet);
 }
@@ -1499,9 +1848,35 @@ function closeSheet() {
   renderMarkers();
 }
 
+function renderQuick(visible) {
+  const wrap = document.getElementById("quickWrap");
+  if (!visible.length) { wrap.innerHTML = ""; return; }
+  const rows = visible.map(place => `
+    <button type="button" class="qrow${place.cat === "value" ? " is-value" : ""}" data-goto="${place.id}">
+      <span class="qno">${place.rank}</span>
+      <span class="qmain">
+        <span class="qname">${place.short}</span>
+        <span class="qfeat">${place.feat || place.mealLabel}</span>
+      </span>
+      <span class="qpr">${ratioList(place.wdA, place.weA)}</span>
+    </button>`).join("");
+  wrap.innerHTML = `
+    <div class="quick">
+      <div class="quick-h"><b>한눈에 보는 ${visible[0].rank}~${visible[visible.length - 1].rank}위</b><span>누르면 상세 카드로</span></div>
+      ${rows}
+    </div>`;
+  wrap.querySelectorAll("[data-goto]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const card = document.getElementById("card-" + btn.dataset.goto);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+
 function renderList() {
   const grid = document.getElementById("listGrid");
   const note = document.getElementById("listNote");
+  const foot = document.getElementById("listFoot");
   const visible = PLACES.filter(p => p.cat !== "home" && matches(p));
 
   let filterLabel = "전체";
@@ -1509,7 +1884,9 @@ function renderList() {
   else if (activeFilter === "meal:1") filterLabel = "식사·크레딧 포함";
   else if (activeFilter === "walkin:1") filterLabel = "당일 워크인 OK";
 
-  note.innerHTML = `🏖️ <b>오라홀릭 엄선 ${visible[0] ? visible[0].rank + "위" : ""}~${visible[visible.length - 1] ? visible[visible.length - 1].rank + "위" : ""} · ${filterLabel} ${visible.length}곳</b><br>
+  renderQuick(visible);
+
+  note.innerHTML = `<b>${filterLabel} ${visible.length}곳 · 성인 1인 요금 기준</b><br>
   💵 금액은 2026년 12월 공식·예약처 확인 기준 대략치(1페소 ≈ 24~25원), 🚗 차로 N분은 오라홀릭 출발·교통 상황 기준의 대략치입니다. 성수기·블랙아웃 데이에 달라질 수 있어요.
     <div class="legend-row">
       <span><i style="background:#CC3F3F"></i>고급·인기 1~5위</span>
@@ -1519,39 +1896,34 @@ function renderList() {
   grid.innerHTML = visible.map(place => {
     const gp = groupClass(place);
     const group = GROUPS[place.cat];
-    const tagsHtml = (place.tags || []).map(t => `<span class="menu-tag">${t}</span>`).join("");
     return `
-      <article class="place-card">
-        <div class="place-card-top">
-          <div>
-            <div class="sheet-badges">
-              <span class="rank-badge badge-${gp}">${place.rank}위</span>
-              <span class="sheet-cat" style="background:${group.color}">${group.emoji} ${group.label}</span>
-            </div>
-            <h2 class="sheet-title">${place.ko}</h2>
-            <div class="sheet-en">${place.en}</div>
-            <div class="sheet-sub">📍 ${place.area} · ★ ${place.rating.toFixed(1)} (${place.reviews.toLocaleString()})</div>
+      <article class="place-card" id="card-${place.id}">
+        <div class="card-top">
+          <div class="sheet-badges" style="margin-bottom:0">
+            <span class="rank-badge badge-${gp}">${place.rank}위</span>
+            <span class="tier-tag" style="background:${group.color}14"><i style="background:${group.color}"></i>${group.label}</span>
           </div>
-          <button type="button" class="place-pin-btn" data-pin="${place.id}">📍 지도 보기</button>
+          <button type="button" class="map-link" data-pin="${place.id}">📍 지도에서</button>
         </div>
-        ${ratesHtml(place)}
-        <div class="rate-facts">
-          <span>🕘 <b>${place.hours}</b></span>
-          <span>🚗 차로 <b>${place.drive}분</b></span>
-          <span>식사 · <b>${place.mealLabel}</b></span>
-        </div>
-        <div class="menus">${tagsHtml}</div>
+        <h2 class="card-title">${place.ko}</h2>
+        <div class="card-en">${place.en} · ★ ${place.rating.toFixed(1)} (${place.reviews.toLocaleString()})</div>
+        <p class="verdict${place.cat === "value" ? " is-value" : ""}">${place.verdict || place.note}</p>
+        ${priceBoxHtml(place)}
+        ${factsHtml(place)}
+        ${includesHtml(place)}
         <p class="sheet-note">${place.note}</p>
-        <p class="sheet-foot"><b>예약</b> · ${place.reserve}</p>
+        ${place.fit ? `<p class="fit"><b>이런 날에</b>${place.fit}</p>` : ""}
+        <p class="reserve"><b>예약</b>${place.reserve}</p>
         <div class="actions">
           <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
           <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
-          <a class="btn btn-soft" href="${place.ticketUrl}" target="_blank" rel="noopener noreferrer">🎫 데이유즈 정보</a>
+          <a class="btn btn-soft btn-wide" href="${place.ticketUrl}" target="_blank" rel="noopener noreferrer">🎫 데이유즈 정보</a>
         </div>
       </article>
     `;
-  }).join("") + `
-    <p class="list-foot">요금·포함사항·이용시간은 2026년 12월 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 확인하세요. 차로 N분은 오라홀릭 게스트하우스 출발 기준의 대략치입니다.</p>`;
+  }).join("");
+
+  foot.textContent = "요금·포함사항·이용시간은 2026년 12월 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 확인하세요. 차로 N분은 오라홀릭 게스트하우스 출발 기준의 대략치입니다.";
 
   grid.querySelectorAll("[data-pin]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1622,7 +1994,7 @@ window.addEventListener("resize", scheduleLayout);
 window.addEventListener("orientationchange", scheduleLayout);
 
 const allBounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
-map.fitBounds(allBounds, { padding: [20, 20], maxZoom: 14 });
+map.fitBounds(allBounds, { padding: [22, 22], maxZoom: 14 });
 renderMarkers();
 renderList();
 </script>

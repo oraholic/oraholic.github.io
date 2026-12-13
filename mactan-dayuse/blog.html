@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>막탄 데이유즈 블로그 글 서식 복사 | 오라홀릭</title>
+<meta name="description" content="세부 막탄 리조트 데이유즈 블로그 글을 제목·본문 서식·태그로 나눠 그대로 복사하는 페이지입니다.">
+<meta name="theme-color" content="#0E6E6A">
+<style>
+  :root {
+    --teal: #0b6e6b;
+    --teal-deep: #074f4d;
+    --teal-soft: #e3efec;
+    --head: #004e6a;
+    --bg: #eef6f5;
+    --card: #ffffff;
+    --ink: #10272b;
+    --text: #1e3d43;
+    --muted: #4c666b;
+    --line: #cfe0dc;
+    --hl: #c2412b;
+    --shadow: 0 8px 24px rgba(7, 79, 77, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 16.5px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px 56px; }
+
+  .top {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 14px 12px;
+    margin: 0 -14px 16px;
+  }
+  .top-in { max-width: 760px; margin: 0 auto; }
+  .kicker { font-size: 12.5px; font-weight: 800; color: var(--teal); letter-spacing: -0.01em; }
+  .h1 { margin: 5px 0 4px; font-size: 21px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.3; }
+  .sub { margin: 0; font-size: 13.5px; color: var(--muted); font-weight: 600; line-height: 1.5; }
+  .top nav { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .top nav a {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--teal-soft); color: var(--teal-deep); text-decoration: none;
+    font-size: 12.5px; font-weight: 800; padding: 7px 11px; border-radius: 999px;
+    border: 1px solid #c4e2de;
+  }
+
+  .copybar {
+    position: relative;
+    background: transparent;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .copybar-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #btnTitle { grid-area: 2 / 1; }
+  #btnTags { grid-area: 2 / 2; }
+  #btnBody { grid-area: 1 / 1 / 2 / 3; }
+  @media (min-width: 620px) {
+    .copybar-in { grid-template-columns: 0.9fr 1.25fr 0.9fr; }
+    #btnTitle, #btnBody, #btnTags { grid-area: auto; }
+  }
+
+  .cbtn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 8px 12px;
+    border-radius: 14px; border: 1.5px solid var(--teal);
+    background: #fff; color: var(--teal-deep);
+    font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.03em;
+    cursor: pointer; text-align: center; line-height: 1.2;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  #btnBody { min-height: 52px; font-size: 16px; }
+  .cbtn:active { transform: scale(0.985); }
+  .cbtn.main { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .cbtn .small { display: block; font-size: 11.5px; font-weight: 700; opacity: 0.85; margin-top: 2px; }
+  .cbtn.done { background: #1c6b43; border-color: #1c6b43; color: #fff; }
+
+  .status {
+    margin: 8px 2px 0; font-size: 13px; font-weight: 700; color: var(--teal-deep);
+    min-height: 18px; letter-spacing: -0.01em;
+  }
+  .status.err { color: #b3261e; }
+
+  .hint {
+    background: #fdf3dc; border: 1px solid #ecd39a; color: #6d4a05;
+    border-radius: 12px; padding: 11px 13px; font-size: 13px; font-weight: 600; line-height: 1.55;
+    margin: 0 0 16px;
+  }
+  .hint b { color: #533802; }
+
+  .sheetcard {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 20px;
+    padding: 20px 18px 24px; box-shadow: var(--shadow);
+  }
+
+  /* 블로그 본문 서식 */
+  .post h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.35; margin: 0 0 18px; color: var(--ink); }
+  .post h2 { font-size: 20px; font-weight: 800; color: #004e6a; margin: 32px 0 14px; line-height: 1.45; letter-spacing: -0.02em; }
+  .post h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin: 26px 0 9px; line-height: 1.45; letter-spacing: -0.02em; }
+  .post p { margin: 0 0 11px; font-size: 16.5px; line-height: 1.9; color: var(--text); font-weight: 400; }
+  .post strong { color: var(--hl); font-weight: 800; }
+  .post a { color: #004e6a; text-decoration: underline; text-underline-offset: 2px; }
+
+  .tags { margin: 18px 0 0; }
+  .tags h2 { font-size: 17px; font-weight: 900; margin: 0 0 9px; letter-spacing: -0.03em; }
+  .taglist { display: flex; flex-wrap: wrap; gap: 7px; }
+  .taglist span {
+    background: var(--teal-soft); color: var(--teal-deep); border: 1px solid #c4e2de;
+    font-size: 13px; font-weight: 800; padding: 7px 11px; border-radius: 999px;
+  }
+  .foot { margin: 18px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-in">
+      <div class="kicker">오라홀릭 블로그 · 막탄 리조트 데이유즈</div>
+      <div class="h1">블로그 글, 서식 그대로 복사하기</div>
+      <p class="sub">제목·본문(글자 크기와 색상 유지)·태그를 버튼으로 나눠 복사합니다. 네이버 블로그 글쓰기 화면에 붙여넣어 주세요.</p>
+      <nav>
+        <a href="https://oraholic.github.io/mactan-dayuse/">지도 페이지 열기</a>
+        <a href="https://cafe.naver.com/oraholic">오라홀릭 카페</a>
+        <a href="https://blog.naver.com/oraholic">블로그</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="copybar">
+    <div class="copybar-in">
+      <button type="button" class="cbtn" id="btnTitle" data-copy="title">제목 복사</button>
+      <button type="button" class="cbtn main" id="btnBody" data-copy="body">
+        <span>본문 전체 복사<span class="small">글자 크기·색상 서식 유지</span></span>
+      </button>
+      <button type="button" class="cbtn" id="btnTags" data-copy="tags">태그 10개 복사</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <p class="hint"><b>붙여넣기 안내</b> · 네이버 글쓰기 화면에서 붙여넣은 뒤 서식이 풀려 있으면, 붙여넣기 옵션에서 <b>서식 유지</b>를 골라 주세요. 그래도 안 되면 <b>본문 전체 복사</b>를 한 번 더 눌러 다시 붙여넣으면 됩니다.</p>
+
+  <article class="sheetcard post" id="post-body">
+    <h1 id="post-title">세부 막탄 리조트 데이유즈 8곳, 아이와 하루 다녀오기 좋은 곳</h1>
+
+    <p>세부에서 한 달 살이를 하면 주말마다 리조트가 가고 싶어져요.</p>
+    <p>숙박을 하지 않아도 풀과 비치를 하루 쓰는 데이유즈 상품이 있어요.</p>
+    <p>오라홀릭 게스트하우스에서 차로 가까운 순서와 실제 가격을 기준으로 막탄 리조트 8곳을 정리했어요.</p>
+    <p>가격은 페소로 적었고, 1페소를 약 24원으로 계산하면 ₱2,000은 4만 9천 원 정도예요.</p>
+
+    <h2>데이유즈는 숙박 없이 하루 쓰는 상품이에요</h2>
+    <p>데이유즈는 객실을 잡지 않고 수영장과 비치, 식사만 하루 이용하는 상품이에요.</p>
+    <p>보통 오전 9시에 들어가서 오후 5시나 6시에 나와요.</p>
+    <p>리조트마다 포함된 식사가 달라서 가격만 보고 고르면 아쉬울 수 있어요.</p>
+    <p>점심 뷔페가 그대로 포함된 곳과 식음 크레딧으로 주는 곳을 나눠서 보셔야 해요.</p>
+
+    <h2>오라홀릭이 고른 기준은 세 가지예요</h2>
+    <p>첫째는 오라홀릭에서 차로 걸리는 시간이에요.</p>
+    <p>둘째는 아이와 함께 쓰기 좋은 물놀이 시설이 있는지예요.</p>
+    <p>셋째는 공식 홈페이지나 예약처에 지금 가격이 공개되어 있는지예요.</p>
+    <p>가격이 오래된 자료에만 남아 있는 곳은 순위에서 뺐어요.</p>
+    <p>그래서 지금 소개하는 요금은 2026년 12월에 확인한 값이에요.</p>
+
+    <h2>1위부터 5위, 고급·인기 리조트예요</h2>
+    <p>다섯 곳 모두 아이와 부모가 함께 만족할 만한 시설을 갖추고 있어요.</p>
+    <p>가격이 높은 대신 식사나 액티비티가 포함되어 있어서 하루에 쓰는 돈은 생각보다 차이가 작아요.</p>
+
+    <h3>1위 샹그릴라 막탄 리조트</h3>
+    <p>평일 성인 <strong>₱2,000</strong>, 주말 성인 <strong>₱2,500</strong>이에요.</p>
+    <p>소아는 6세부터 12세까지 ₱1,000이고, 5세 이하는 성인 1명당 1명이 무료예요.</p>
+    <p>이용 시간은 매일 오전 9시부터 오후 6시까지예요.</p>
+    <p>식사는 포함되지 않아서 따로 사야 해요.</p>
+    <p>예약은 <strong>24시간 전에 꼭</strong> 해야 하고, 현장에서 결제해요. 문의는 +63 32 231 0288로 하시면 돼요.</p>
+    <p>막탄을 대표하는 5성 리조트로 350m 백사장과 해양보호구역 스노클링이 좋아요.</p>
+    <p>오라홀릭에서 차로 20분 걸려요.</p>
+
+    <h3>2위 제이파크 아일랜드 리조트</h3>
+    <p>평일과 주말 모두 성인 <strong>₱3,500</strong>이고, 소아는 7세부터 12세까지 ₱1,750이에요.</p>
+    <p>7세 미만은 보호자와 함께 오면 1명이 무료예요.</p>
+    <p>이용 시간은 오전 9시부터 오후 6시까지이고, 데이유즈 카운터는 오후 5시까지 열어요.</p>
+    <p>점심 세트나 뷔페가 포함되어 있어요.</p>
+    <p>예약 없이 <strong>워크인</strong>으로 들어갈 수 있어요.</p>
+    <p>슬라이드와 파도풀이 있는 워터파크라서 아이 만족도가 가장 높아요.</p>
+    <p>오라홀릭에서 차로 6분으로 가장 가까워요.</p>
+
+    <h3>3위 플랜테이션 베이 리조트</h3>
+    <p>평일과 주말 모두 성인 <strong>₱2,500</strong>이고, 소아는 0세부터 12세까지 성인 요금의 50%인 ₱1,250이에요.</p>
+    <p>20인 이상 단체는 1인 ₱2,000으로 내려가요.</p>
+    <p>이용 시간은 오전 9시부터 오후 5시까지예요.</p>
+    <p>점심과 음료가 포함되고, 자전거 30분과 카약, 암벽등반까지 함께 쓸 수 있어요.</p>
+    <p>예약을 권장하지만 <strong>워크인</strong>도 가능해요. 문의는 +63 917 631 3750이에요.</p>
+    <p>바다처럼 넓은 라군이 중심이라서 물놀이를 좋아하는 아이가 특히 좋아해요.</p>
+    <p>오라홀릭에서 차로 11분 걸려요.</p>
+
+    <h3>4위 크림슨 리조트 앤 스파</h3>
+    <p>평일 성인 <strong>₱3,000</strong>, 주말 성인 <strong>₱3,500</strong>이고, 소아는 7세부터 11세까지 성인 요금의 50%예요.</p>
+    <p>6세 이하는 1명이 무료예요.</p>
+    <p>이용 시간은 오전 9시부터 오후 6시까지예요.</p>
+    <p>식음 크레딧이 평일 ₱2,500, 주말 ₱3,000으로 주어져서 점심과 음료를 그 안에서 해결할 수 있어요.</p>
+    <p><strong>사전 예약이 필수</strong>이고, 10인 이상은 50%를 미리 결제해야 해요. 문의는 +63 32 401 9999예요.</p>
+    <p>인피니티풀이 가장 예쁘고, 토요일 오후 3시부터 6시까지 폼파티가 열려요.</p>
+    <p>오라홀릭에서 차로 16분 걸려요.</p>
+
+    <h3>5위 두짓타니 막탄 세부</h3>
+    <p>평일 성인 <strong>₱2,150</strong>부터이고, 주말 성인은 <strong>₱2,850</strong>이에요.</p>
+    <p>소아는 평일 6세부터 12세까지 ₱1,075, 주말 5세부터 12세까지 ₱1,425예요.</p>
+    <p>1세부터 5세까지는 무료지만 식사는 따로예요.</p>
+    <p>수영장은 오전 9시부터 오후 6시까지, 비치는 오후 5시까지예요.</p>
+    <p>요일에 따라 식사가 달라져요. 월요일과 수요일부터 금요일은 성인 크레딧 ₱1,300, 화요일은 타이 테이스팅 런치, 토요일은 인터내셔널 런치 뷔페, 일요일은 타이 패밀리 세트가 나와요.</p>
+    <p><strong>당일 워크인은 안 되고</strong> 전화로 예약해야 해요. 번호는 +63 32 888 1388이에요.</p>
+    <p>해질녘 인피니티풀 뷰가 좋은 대신 오라홀릭에서 차로 27분으로 가장 멀어요.</p>
+
+    <h2>6위부터 8위는 가성비·현지 리조트예요</h2>
+    <p>세 곳 모두 식사가 포함되어 있어서 하루 비용이 확실해요.</p>
+    <p>사람이 적은 평일을 고르면 훨씬 여유롭게 쓸 수 있어요.</p>
+
+    <h3>6위 블루워터 마리바고</h3>
+    <p>평일 성인 <strong>₱1,800</strong>, 주말 성인 <strong>₱2,000</strong>이고, 소아는 5세부터 11세까지 성인 요금의 50%예요.</p>
+    <p>4세 이하는 무료예요.</p>
+    <p>이용 시간은 오전 9시부터 오후 5시까지이고, 나이트유즈는 오후 1시부터 9시까지예요.</p>
+    <p>점심 뷔페와 음료가 포함되어 있어요.</p>
+    <p>예약 없이 가능하지만 주말과 연휴에는 전날 확인을 권해요. 문의는 +63 32 263 4410이에요.</p>
+    <p>타월 이용료가 ₱100이고 보증금 ₱500을 따로 내야 해서 타월은 챙겨 가시는 편이 나아요.</p>
+    <p>오라홀릭에서 차로 9분 걸려요.</p>
+
+    <h3>7위 코스타벨라 트로피컬 비치</h3>
+    <p>평일 성인 <strong>₱1,500</strong>, 주말 성인 <strong>₱1,800</strong>이고, 소아는 5세부터 12세까지 평일 ₱900, 주말 ₱1,100이에요.</p>
+    <p>4세 이하는 리조트에 문의해 주세요.</p>
+    <p>이용 시간은 오전 9시부터 오후 6시까지이고, 세트런치와 음료가 포함되어 있어요.</p>
+    <p>예약을 권장하지만 워크인도 가능해요. 문의는 rsvn@costabellaresort.com이나 +63 32 238 2700이에요.</p>
+    <p>지금은 <strong>₱1,450 프로모</strong>가 있어요. 12월 15일까지 예약하고 2027년 11월 30일까지 쓰는 조건이에요.</p>
+    <p>스페인풍이라서 사람이 적고 조용해요. 어른이 쉬기 좋아요.</p>
+    <p>오라홀릭에서 차로 12분 걸려요.</p>
+
+    <h3>8위 세부 화이트샌즈</h3>
+    <p>평일 성인 <strong>₱1,300</strong>, 주말 성인 <strong>₱1,500</strong>이고, 소아는 6세부터 11세까지 평일 ₱650, 주말 ₱750이에요.</p>
+    <p>5세 이하는 무료예요.</p>
+    <p>수영장은 오전 8시부터 오후 5시까지이고, 점심은 11시부터 1시 30분까지 무제한으로 나와요.</p>
+    <p>예약을 권장해요. 문의는 (032) 268 9000이나 +63 919 083 0308이에요.</p>
+    <p>8곳 중 가장 저렴하고 규모가 작아서 붐비지 않아요.</p>
+    <p>오라홀릭에서 차로 7분 걸려요.</p>
+
+    <h2>출발 전에는 다섯 가지만 확인해 주세요</h2>
+    <p>첫째, 방문 날짜를 정해서 가격을 다시 확인해 주세요.</p>
+    <p>특히 크림슨과 블루워터, 제이파크는 아동 요금이 자료마다 달라요. 외국인 요금이 따로 있는지도 함께 물어보시면 좋아요.</p>
+    <p>둘째, 아이 나이 기준을 확인해 주세요.</p>
+    <p>무료와 반액 기준이 리조트마다 다르고, 플랜테이션 베이는 유아도 반액이에요.</p>
+    <p>셋째, 타월과 라커 보증금은 <strong>현금으로 ₱500</strong> 정도 준비해 주세요.</p>
+    <p>블루워터는 타월이 유료라서 타월을 챙겨 가시는 편이 나아요.</p>
+    <p>넷째, <strong>외부 음식 반입은 대부분 금지</strong>예요.</p>
+    <p>크림슨과 블루워터는 특히 엄격하니 포함된 크레딧과 뷔페로 해결해 주세요.</p>
+    <p>다섯째, 귀가 차량을 미리 생각해 주세요.</p>
+    <p>샹그릴라와 두짓타니는 이동이 길어서 그랩이 몰리는 시간을 피하는 게 좋아요.</p>
+
+    <h2>지도에서 한 번에 보실 수 있어요</h2>
+    <p>8곳 위치와 요금을 지도에서 보시려면 <a href="https://oraholic.github.io/mactan-dayuse/">https://oraholic.github.io/mactan-dayuse/</a> 를 열어 주세요.</p>
+    <p>세부 살이 정보는 오라홀릭 카페 <a href="https://cafe.naver.com/oraholic">https://cafe.naver.com/oraholic</a> 에도 계속 올리고 있어요.</p>
+    <p>요금은 2026년 12월에 확인한 값이라서 성수기와 블랙아웃 데이에는 달라질 수 있어요.</p>
+    <p>방문 전에 리조트에 한 번 더 확인하시면 좋아요.</p>
+  </article>
+
+  <section class="tags">
+    <h2>태그 10개</h2>
+    <div class="taglist" id="taglist">
+      <span>세부한달살기</span><span>막탄리조트</span><span>세부데이유즈</span><span>세부가족여행</span>
+      <span>막탄데이유즈</span><span>세부리조트</span><span>오라홀릭</span><span>세부숙소</span>
+      <span>세부여행</span><span>막탄여행</span>
+    </div>
+  </section>
+
+  <p class="foot">이 페이지는 오라홀릭 블로그에 올릴 글을 서식 그대로 복사하려고 만든 화면입니다. 요금은 2026년 12월 확인 기준이며, 방문 전에 리조트 공식 채널에서 다시 확인해 주세요.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAGS = ["세부한달살기", "막탄리조트", "세부데이유즈", "세부가족여행", "막탄데이유즈",
+              "세부리조트", "오라홀릭", "세부숙소", "세부여행", "막탄여행"];
+
+  var KEEP = ["font-size", "font-weight", "font-style", "color", "line-height", "text-align",
+              "margin-top", "margin-bottom", "margin-left", "margin-right",
+              "padding-top", "padding-bottom", "padding-left", "padding-right",
+              "background-color", "border-radius", "text-decoration-line", "letter-spacing"];
+
+  var statusEl = document.getElementById("status");
+  var timers = {};
+
+  function say(msg, isErr) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+
+  function flash(btn, msg, isErr) {
+    var id = btn.id;
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    if (timers[id]) clearTimeout(timers[id]);
+    if (!isErr) {
+      btn.classList.add("done");
+      btn.innerHTML = "복사했어요";
+    }
+    say(msg, isErr);
+    timers[id] = setTimeout(function () {
+      btn.classList.remove("done");
+      btn.innerHTML = btn.dataset.origHtml;
+    }, 2200);
+  }
+
+  /* 본문 복사용: 화면에 계산된 글자 크기·색·여백을 그대로 인라인 스타일로 옮긴다 */
+  function buildRichClone() {
+    var src = document.getElementById("post-body");
+    var clone = src.cloneNode(true);
+    var srcEls = [src].concat([].slice.call(src.querySelectorAll("*")));
+    var clEls = [clone].concat([].slice.call(clone.querySelectorAll("*")));
+    srcEls.forEach(function (el, i) {
+      var cs = window.getComputedStyle(el);
+      var style = "";
+      KEEP.forEach(function (p) {
+        var v = cs.getPropertyValue(p);
+        if (v && v !== "none" && v !== "normal" && v !== "auto") style += p + ":" + v + ";";
+      });
+      if (el.tagName === "P") style += "margin:0 0 11px;";
+      clEls[i].setAttribute("style", style);
+      if (clEls[i].tagName === "A") {
+        clEls[i].setAttribute("target", "_blank");
+        clEls[i].setAttribute("rel", "noopener noreferrer");
+      }
+    });
+    clone.removeAttribute("id");
+    [].slice.call(clone.querySelectorAll("[id]")).forEach(function (n) { n.removeAttribute("id"); });
+    return clone;
+  }
+
+  function plainFrom(root) {
+    var blocks = [].slice.call(root.querySelectorAll("h1,h2,h3,p"));
+    return blocks.map(function (el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); })
+                 .filter(Boolean).join("\n\n");
+  }
+
+  /* DOM 선택 + execCommand 폴백 */
+  function legacyCopy(html, text, rich) {
+    var box = document.createElement("div");
+    box.setAttribute("contenteditable", "true");
+    box.style.position = "fixed";
+    box.style.left = "-9999px";
+    box.style.top = "0";
+    box.style.whiteSpace = "pre-wrap";
+    box.style.fontSize = "16px";
+    if (rich) {
+      box.innerHTML = html;
+    } else {
+      box.textContent = text;
+    }
+    document.body.appendChild(box);
+
+    var range = document.createRange();
+    range.selectNodeContents(box);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (!rich) {
+      // 일반 텍스트는 줄바꿈이 유지되도록 textarea 방식도 시도
+      if (!ok) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+        document.body.removeChild(ta);
+      }
+    }
+    sel.removeAllRanges();
+    document.body.removeChild(box);
+    return ok;
+  }
+
+  function copyRich(html, text) {
+    if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+      var item = new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([text], { type: "text/plain" })
+      });
+      return navigator.clipboard.write([item]).then(function () { return "clipboard"; })
+        .catch(function () { return legacyCopy(html, text, true) ? "fallback" : null; });
+    }
+    return Promise.resolve(legacyCopy(html, text, true) ? "fallback" : null);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return "clipboard"; })
+        .catch(function () { return legacyCopy("", text, false) ? "fallback" : null; });
+    }
+    return Promise.resolve(legacyCopy("", text, false) ? "fallback" : null);
+  }
+
+  function bodyPayload() {
+    var clone = buildRichClone();
+    return { html: clone.innerHTML, text: plainFrom(clone) };
+  }
+
+  function handle(kind, btn) {
+    if (kind === "title") {
+      var t = document.getElementById("post-title").textContent.trim();
+      copyText(t).then(function (via) {
+        if (via) flash(btn, "제목을 복사했어요. 블로그 제목 칸에 붙여넣어 주세요.");
+        else flash(btn, "복사가 안 됐어요. 화면을 길게 눌러 직접 복사해 주세요.", true);
+      });
+      return;
+    }
+    if (kind === "tags") {
+      var txt = TAGS.join(" ");
+      copyText(txt).then(function (via) {
+        if (via) flash(btn, "태그 10개를 복사했어요. 태그 칸에 붙여넣고 하나씩 등록해 주세요.");
+        else flash(btn, "복사가 안 됐어요. 태그는 페이지 아래에서 확인할 수 있어요.", true);
+      });
+      return;
+    }
+    var p = bodyPayload();
+    copyRich(p.html, p.text).then(function (via) {
+      if (via === "clipboard") flash(btn, "본문을 서식 그대로 복사했어요. 글쓰기 화면에 붙여넣어 주세요.");
+      else if (via === "fallback") flash(btn, "본문을 복사했어요. 붙여넣은 뒤 서식 유지 옵션을 확인해 주세요.");
+      else flash(btn, "복사가 안 됐어요. 본문을 길게 눌러 직접 선택해 복사해 주세요.", true);
+    });
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () { handle(btn.dataset.copy, btn); });
+  });
+
+  // 외부 검증용: 복사 페이로드를 그대로 돌려준다
+  window.__blogCopyPayload = function () {
+    var p = bodyPayload();
+    return { title: document.getElementById("post-title").textContent.trim(), tags: TAGS, html: p.html, text: p.text };
+  };
+})();
+</script>
+</body>
+</html>

@@ -245,77 +245,68 @@
   #map { width: 100%; height: 100%; z-index: 1; }
 
   .pin-wrap { background: transparent; border: 0; }
-  .pin-anchor { width: 0; height: 0; }
+  .pin-anchor { position: relative; width: 0; height: 0; }
 
   /* 순위 핀 공통 색 */
-  .pin-top10 { --pin-bg: var(--top10); --pin-ink: var(--top10-ink); --pin-num-ink: #C62828; }
-  .pin-mid10 { --pin-bg: var(--mid10); --pin-ink: var(--mid10-ink); --pin-num-ink: #B45309; }
-  .pin-rest15 { --pin-bg: var(--rest15); --pin-ink: var(--rest15-ink); --pin-num-ink: #15803D; }
-  .pin-home { --pin-bg: #0F2A47; --pin-ink: #fff; --pin-num-ink: #0F2A47; }
+  .pin-top10 { --pin-bg: var(--top10); --pin-ink: var(--top10-ink); }
+  .pin-mid10 { --pin-bg: var(--mid10); --pin-ink: var(--mid10-ink); }
+  .pin-rest15 { --pin-bg: var(--rest15); --pin-ink: var(--rest15-ink); }
+  .pin-home { --pin-bg: #0F2A47; --pin-ink: #fff; }
 
-  .pin-dot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 19px;
-    height: 19px;
+  /* 실제 위치 표시점 */
+  .pin-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--pin-bg);
-    color: var(--pin-ink);
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1;
-    border: 2px solid #fff;
-    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35);
+    border: 1.5px solid #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     transform: translate(-50%, -50%);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-    letter-spacing: -0.03em;
+  }
+
+  /* 위치점 → 이름표 연결선 */
+  .pin-leader {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
   }
 
   .pin-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px 2px 2px;
+    height: 18px;
+    padding: 0 5px;
     border-radius: 999px;
     background: var(--pin-bg);
     color: var(--pin-ink);
-    font-size: 11px;
+    font-size: 9.5px;
     font-weight: 800;
     white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
-    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.26);
+    border: 1.5px solid #fff;
+    line-height: 1;
+    letter-spacing: -0.03em;
     transform: translate(-50%, -50%);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    transition: box-shadow 0.15s ease;
   }
 
   .pin-pill.pin-home {
-    padding: 3px 9px 3px 4px;
-    font-size: 11px;
+    height: 20px;
+    padding: 0 8px;
+    font-size: 10.5px;
     background: var(--pin-bg);
   }
 
-  .pin-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 3px;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--pin-num-ink);
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-  }
-
-  .pin-pill.selected, .pin-dot.selected {
-    transform: translate(-50%, -50%) scale(1.16);
-    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.55), 0 5px 16px rgba(0, 0, 0, 0.35);
-    z-index: 999;
+  .pin-pill.selected {
+    box-shadow: 0 0 0 2.5px rgba(15, 23, 42, 0.6), 0 4px 12px rgba(0, 0, 0, 0.35);
   }
 
   .sheet {
@@ -1661,17 +1652,14 @@ const PLACES = [
 
 const BASE = { lat: 10.28179, lng: 123.98061 };
 const TOTAL = PLACES.filter(p => p.cat !== "home").length;
-const LABEL_ZOOM = 15.5;
-const DOT_SEP = 19;      // 순위 점 핀끼리 최소 간격(px)
-const DOT_SHIFT = 30;    // 겹칠 때 밀어내는 최대 거리(px)
-const PILL_SEP = 62;
-const PILL_SHIFT = 34;
+const PILL_H = 19;          // 이름표 높이(px)
+const LABEL_GAP = 2;        // 이름표 사이 최소 여백(px)
+const MAX_SHIFT = 74;       // 위치점에서 이름표를 밀어낼 수 있는 최대 거리(px)
 
 let activeFilter = "all";
 let selectedId = null;
 const markers = new Map();
 let offsets = new Map();
-let labelMode = false;
 
 const map = L.map("map", {
   center: [10.2965, 124.002],
@@ -1696,15 +1684,24 @@ function tierClass(place) {
 
 function pinHtml(place, isSelected) {
   const off = offsets.get(place.id) || { dx: 0, dy: 0 };
-  const shift = `transform:translate(${off.dx.toFixed(1)}px,${off.dy.toFixed(1)}px)`;
+  const dx = off.dx, dy = off.dy;
   const sel = isSelected ? " selected" : "";
+  const cls = tierClass(place);
+
   if (place.cat === "home") {
-    return `<div class="pin-anchor" style="${shift}"><div class="pin-pill pin-home${sel}">🏡 오라홀릭</div></div>`;
+    return `<div class="pin-anchor"><span class="pin-tip ${cls}"></span>`
+      + `<div class="pin-pill ${cls}${sel}" style="transform:translate(-50%,-50%)">🏡 오라홀릭</div></div>`;
   }
-  if (isSelected || labelMode) {
-    return `<div class="pin-anchor" style="${shift}"><div class="pin-pill ${tierClass(place)}${sel}"><span class="pin-num">${place.rank}</span>${place.short}</div></div>`;
-  }
-  return `<div class="pin-anchor" style="${shift}"><div class="pin-dot ${tierClass(place)}${sel}">${place.rank}</div></div>`;
+
+  const far = Math.abs(dx) > 3 || Math.abs(dy) > 3;
+  const leader = far
+    ? `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
+      + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.30)" stroke-width="1"/></svg>`
+    : "";
+  const shift = `transform:translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px))`;
+
+  return `<div class="pin-anchor">${leader}<span class="pin-tip ${cls}"></span>`
+    + `<div class="pin-pill ${cls}${sel}" style="${shift}">${place.rank}. ${place.short}</div></div>`;
 }
 
 function createMarkerIcon(place, isSelected) {
@@ -1716,43 +1713,66 @@ function createMarkerIcon(place, isSelected) {
   });
 }
 
-/* 화면에서 겹치는 순위 핀이 있으면 조금씩 밀어내 숫자가 가려지지 않게 한다 */
-function computeOffsets(places) {
-  const pts = places.map(p => {
-    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
-    return { id: p.id, home: p.cat === "home", bx: pt.x, by: pt.y, x: pt.x, y: pt.y };
-  });
-  const sep = labelMode ? PILL_SEP : DOT_SEP;
-  const maxShift = labelMode ? PILL_SHIFT : DOT_SHIFT;
+/* 이름표 폭을 실제 글꼴로 재서, 겹치는 이름표를 서로 밀어낸다 */
+let measureCtx = null;
+const widthCache = new Map();
+function pillWidth(place) {
+  if (place.cat === "home") return 72;
+  if (widthCache.has(place.id)) return widthCache.get(place.id);
+  if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+  measureCtx.font = '800 9.5px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", sans-serif';
+  const w = Math.ceil(measureCtx.measureText(`${place.rank}. ${place.short}`).width) + 13; // 좌우 패딩+테두리
+  widthCache.set(place.id, w);
+  return w;
+}
 
-  for (let iter = 0; iter < 70; iter++) {
+function computeOffsets(places) {
+  const size = map.getSize();
+  const boxes = places.map(p => {
+    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+    return { id: p.id, home: p.cat === "home", bx: pt.x, by: pt.y, x: pt.x, y: pt.y, w: pillWidth(p), h: PILL_H };
+  });
+
+  const clamp = b => {
+    const hw = b.w / 2 + 1, hh = b.h / 2 + 1;
+    b.x = Math.min(Math.max(b.x, hw), size.x - hw);
+    b.y = Math.min(Math.max(b.y, hh), size.y - hh);
+  };
+
+  for (let iter = 0; iter < 120; iter++) {
     let moved = false;
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j];
-        let dx = b.x - a.x, dy = b.y - a.y;
-        let d = Math.sqrt(dx * dx + dy * dy);
-        if (d >= sep) continue;
-        if (d < 0.01) { dx = Math.cos(i * 2.399) ; dy = Math.sin(i * 2.399); d = 1; }
-        const ux = dx / d, uy = dy / d;
-        const push = (sep - d) / 2;
-        if (!a.home) { a.x -= ux * push; a.y -= uy * push; }
-        if (!b.home) { b.x += ux * push; b.y += uy * push; }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        const ox = (a.w + b.w) / 2 + LABEL_GAP - Math.abs(a.x - b.x);
+        const oy = (a.h + b.h) / 2 + LABEL_GAP - Math.abs(a.y - b.y);
+        if (ox <= 0 || oy <= 0) continue;
         moved = true;
+        if (oy <= ox) {
+          const dir = (a.y <= b.y) ? -1 : 1;
+          const pa = a.home ? 0 : oy / 2, pb = b.home ? 0 : oy / 2;
+          a.y += dir * pa; b.y -= dir * pb;
+        } else {
+          const dir = (a.x <= b.x) ? -1 : 1;
+          const pa = a.home ? 0 : ox / 2, pb = b.home ? 0 : ox / 2;
+          a.x += dir * pa; b.x -= dir * pb;
+        }
       }
     }
-    for (const q of pts) {
-      const ox = q.x - q.bx, oy = q.y - q.by;
-      const dd = Math.sqrt(ox * ox + oy * oy);
-      if (dd > maxShift) { q.x = q.bx + (ox / dd) * maxShift; q.y = q.by + (oy / dd) * maxShift; }
+    for (const b of boxes) {
+      if (b.home) continue;
+      const ox = b.x - b.bx, oy = b.y - b.by;
+      const d = Math.sqrt(ox * ox + oy * oy);
+      if (d > MAX_SHIFT) { b.x = b.bx + (ox / d) * MAX_SHIFT; b.y = b.by + (oy / d) * MAX_SHIFT; }
+      clamp(b);
     }
     if (!moved) break;
   }
 
   const out = new Map();
-  for (const q of pts) {
-    const dx = q.x - q.bx, dy = q.y - q.by;
-    out.set(q.id, { dx: Math.abs(dx) < 0.3 ? 0 : dx, dy: Math.abs(dy) < 0.3 ? 0 : dy });
+  for (const b of boxes) {
+    const dx = b.x - b.bx, dy = b.y - b.by;
+    out.set(b.id, { dx: Math.abs(dx) < 0.3 ? 0 : dx, dy: Math.abs(dy) < 0.3 ? 0 : dy });
   }
   return out;
 }
@@ -1769,7 +1789,6 @@ function renderMarkers() {
   markers.forEach(m => map.removeLayer(m));
   markers.clear();
 
-  labelMode = map.getZoom() >= LABEL_ZOOM;
   const visible = PLACES.filter(matches);
   offsets = computeOffsets(visible);
 

@@ -319,7 +319,11 @@
   function buildRichClone() {
     var src = document.getElementById("post-body");
     var clone = src.cloneNode(true);
-    var srcEls = [src].concat([].slice.call(src.querySelectorAll("*")));
+    // 제목은 '제목 복사' 버튼으로 따로 복사하므로 본문에서는 뺀다
+    var h1 = clone.querySelector("#post-title");
+    if (h1) h1.parentNode.removeChild(h1);
+    var h1src = src.querySelector("#post-title");
+    var srcEls = [src].concat([].slice.call(src.querySelectorAll("*")).filter(function (el) { return el !== h1src; }));
     var clEls = [clone].concat([].slice.call(clone.querySelectorAll("*")));
     srcEls.forEach(function (el, i) {
       var cs = window.getComputedStyle(el);

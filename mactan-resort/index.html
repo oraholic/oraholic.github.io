@@ -1334,7 +1334,7 @@ map.on("click", () => closeSheet());
 renderMarkers();
 renderList();
 const allBounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
-map.fitBounds(allBounds.pad(0.14));
+map.fitBounds(allBounds, { padding: [18, 18], maxZoom: 14 });
 </script>
 </body>
 </html>

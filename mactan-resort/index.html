@@ -1688,11 +1688,6 @@ function pinHtml(place, isSelected) {
   const sel = isSelected ? " selected" : "";
   const cls = tierClass(place);
 
-  if (place.cat === "home") {
-    return `<div class="pin-anchor"><span class="pin-tip ${cls}"></span>`
-      + `<div class="pin-pill ${cls}${sel}" style="transform:translate(-50%,-50%)">🏡 오라홀릭</div></div>`;
-  }
-
   const far = Math.abs(dx) > 3 || Math.abs(dy) > 3;
   const leader = far
     ? `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
@@ -1700,8 +1695,9 @@ function pinHtml(place, isSelected) {
     : "";
   const shift = `transform:translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px))`;
 
+  const text = place.cat === "home" ? "🏡 오라홀릭" : `${place.rank}. ${place.short}`;
   return `<div class="pin-anchor">${leader}<span class="pin-tip ${cls}"></span>`
-    + `<div class="pin-pill ${cls}${sel}" style="${shift}">${place.rank}. ${place.short}</div></div>`;
+    + `<div class="pin-pill ${cls}${sel}" style="${shift}">${text}</div></div>`;
 }
 
 function createMarkerIcon(place, isSelected) {
@@ -1734,7 +1730,7 @@ function computeOffsets(places) {
   });
 
   const clamp = b => {
-    const hw = b.w / 2 + 1, hh = b.h / 2 + 1;
+    const hw = b.w / 2 + 5, hh = b.h / 2 + 4;
     b.x = Math.min(Math.max(b.x, hw), size.x - hw);
     b.y = Math.min(Math.max(b.y, hh), size.y - hh);
   };
@@ -1760,10 +1756,11 @@ function computeOffsets(places) {
       }
     }
     for (const b of boxes) {
-      if (b.home) continue;
-      const ox = b.x - b.bx, oy = b.y - b.by;
-      const d = Math.sqrt(ox * ox + oy * oy);
-      if (d > MAX_SHIFT) { b.x = b.bx + (ox / d) * MAX_SHIFT; b.y = b.by + (oy / d) * MAX_SHIFT; }
+      if (!b.home) {
+        const ox = b.x - b.bx, oy = b.y - b.by;
+        const d = Math.sqrt(ox * ox + oy * oy);
+        if (d > MAX_SHIFT) { b.x = b.bx + (ox / d) * MAX_SHIFT; b.y = b.by + (oy / d) * MAX_SHIFT; }
+      }
       clamp(b);
     }
     if (!moved) break;

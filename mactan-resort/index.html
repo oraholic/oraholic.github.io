@@ -79,9 +79,13 @@
     font-size: 11.5px;
     color: var(--muted);
     margin-top: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  @media (max-width: 420px) {
+    .brand-title { font-size: 15px; }
+    .brand-sub { font-size: 11px; }
   }
 
   .view-toggle {
@@ -576,7 +580,8 @@ const PLACES = [
       "키즈 프로그램",
       "정원형 리조트"
     ],
-    "note": "막탄에서 가장 넓은 정원과 전용 해변을 가진 5성 리조트. 아이와 함께하는 호캉스, 기념일 숙소로 가장 많이 선택됩니다."
+    "note": "막탄에서 가장 넓은 정원과 전용 해변을 가진 5성 리조트. 아이와 함께하는 호캉스, 기념일 숙소로 가장 많이 선택됩니다.",
+    "featured": true
   },
   {
     "id": "jpark",
@@ -597,7 +602,8 @@ const PLACES = [
       "패밀리 인기",
       "오라홀릭 최근접"
     ],
-    "note": "대형 워터파크와 전용 해변을 함께 갖춘 패밀리 리조트. 오라홀릭에서 차로 6분이라 아이 물놀이 숙소로 가장 가깝습니다."
+    "note": "대형 워터파크와 전용 해변을 함께 갖춘 패밀리 리조트. 오라홀릭에서 차로 6분이라 아이 물놀이 숙소로 가장 가깝습니다.",
+    "featured": true
   },
   {
     "id": "crimson",
@@ -618,7 +624,8 @@ const PLACES = [
       "5성",
       "커플·신혼"
     ],
-    "note": "인피니티풀과 넓은 전용 비치가 예쁜 리조트. 사진 찍기 좋은 풍경으로 커플·신혼 숙소로 인기가 높습니다."
+    "note": "인피니티풀과 넓은 전용 비치가 예쁜 리조트. 사진 찍기 좋은 풍경으로 커플·신혼 숙소로 인기가 높습니다.",
+    "featured": true
   },
   {
     "id": "sheraton",
@@ -723,7 +730,8 @@ const PLACES = [
       "전용비치",
       "아이 물놀이"
     ],
-    "note": "바다처럼 넓은 라군 수영장으로 유명한 대형 리조트. 수영장에서 바로 물놀이를 즐길 수 있어 아이 동반 가족이 많습니다."
+    "note": "바다처럼 넓은 라군 수영장으로 유명한 대형 리조트. 수영장에서 바로 물놀이를 즐길 수 있어 아이 동반 가족이 많습니다.",
+    "featured": true
   },
   {
     "id": "solea",
@@ -744,7 +752,8 @@ const PLACES = [
       "전용비치",
       "한국인 인기"
     ],
-    "note": "라푸라푸시는 아니고 막탄 섬 남단 코르도바에 있는 워터파크형 리조트. 같은 막탄 섬이며 오라홀릭에서 차로 15분 거리입니다."
+    "note": "라푸라푸시는 아니고 막탄 섬 남단 코르도바에 있는 워터파크형 리조트. 같은 막탄 섬이며 오라홀릭에서 차로 15분 거리입니다.",
+    "featured": true
   },
   {
     "id": "bluewater",
@@ -1164,7 +1173,8 @@ const PLACES = [
       "24시간",
       "0.5박 인기"
     ],
-    "note": "공항에서 690m, 걸어서 갈 수 있는 유일한 호텔. 새벽 비행이나 환승 때 가장 확실한 선택입니다."
+    "note": "공항에서 690m, 걸어서 갈 수 있는 유일한 호텔. 새벽 비행이나 환승 때 가장 확실한 선택입니다.",
+    "featured": true
   },
   {
     "id": "goldberry",
@@ -1321,7 +1331,7 @@ function showLabels() { return map.getZoom() >= 13.4; }
 
 function createMarkerIcon(place, isSelected) {
   const catInfo = CATEGORIES[place.cat];
-  const withLabel = isSelected || place.cat === "home" || showLabels();
+  const withLabel = isSelected || place.cat === "home" || place.featured || showLabels();
   const label = place.cat === "home" ? "🏡 오라홀릭" : `${catInfo.emoji} ${place.short}`;
   const cls = `pin-${place.cat}`;
   const html = withLabel

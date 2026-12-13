@@ -1691,7 +1691,7 @@ function pinHtml(place, isSelected) {
   const far = Math.abs(dx) > 3 || Math.abs(dy) > 3;
   const leader = far
     ? `<svg class="pin-leader" width="1" height="1" aria-hidden="true">`
-      + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.45)" stroke-width="1.2"/></svg>`
+      + `<line x1="0" y1="0" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(15,23,42,0.55)" stroke-width="1.3"/></svg>`
     : "";
   const shift = `transform:translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px))`;
 

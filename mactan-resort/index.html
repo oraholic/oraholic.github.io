@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>세부 막탄 리조트 위치 맵 | 오라홀릭 추천</title>
-<meta name="description" content="세부 막탄 섬 리조트·호텔 35곳을 한눈에! 대형 럭셔리부터 현지 가성비 리조트, 공항 근처 0.5박 숙소까지 위치와 대략 요금, 구글 지도·길찾기를 바로 확인하세요.">
-<meta property="og:title" content="세부 막탄 리조트 위치 맵 | 오라홀릭">
-<meta property="og:description" content="막탄 섬 리조트·호텔 35곳 위치·요금 한눈에! 핀을 누르면 구글 지도와 오라홀릭 출발 길찾기가 바로 열립니다.">
+<meta name="description" content="세부 막탄 섬 리조트·호텔 35곳을 금액 높은 순 1~35위로! 1~10위 빨강, 11~20위 노랑, 21~35위 초록 핀으로 가격대를 한눈에 보고, 위치와 대략 요금, 구글 지도·길찾기를 바로 확인하세요.">
+<meta property="og:title" content="세부 막탄 리조트 가격순 위치 맵 | 오라홀릭">
+<meta property="og:description" content="막탄 섬 리조트·호텔 35곳을 금액 높은 순 1~35위로! 핀 색으로 가격대를 보고, 핀을 누르면 구글 지도와 오라홀릭 출발 길찾기가 바로 열립니다.">
 <meta name="theme-color" content="#0E6E6A">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -23,6 +23,14 @@
     --value: #059669;
     --layover: #0284C7;
     --home: #0E6E6A;
+
+    /* 가격 구간(순위) 3색 */
+    --top10: #E53935;
+    --top10-ink: #FFFFFF;
+    --mid10: #F59E0B;
+    --mid10-ink: #1F2937;
+    --rest15: #16A34A;
+    --rest15-ink: #FFFFFF;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -47,7 +55,7 @@
   .header {
     background: var(--card);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px 8px;
+    padding: 8px 12px 7px;
     z-index: 1000;
     flex-shrink: 0;
   }
@@ -57,13 +65,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
 
   .brand { display: flex; flex-direction: column; min-width: 0; }
 
   .brand-title {
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -76,7 +84,7 @@
   }
 
   .brand-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
     margin-top: 1px;
     line-height: 1.3;
@@ -85,7 +93,6 @@
 
   @media (max-width: 420px) {
     .brand-title { font-size: 15px; }
-    .brand-sub { font-size: 11px; }
   }
 
   .view-toggle {
@@ -113,124 +120,59 @@
 
   .chips {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 2px;
+    padding-bottom: 1px;
   }
   .chips::-webkit-scrollbar { display: none; }
+  .chips + .chips { margin-top: 5px; }
 
   .chip {
     border: 1px solid var(--border);
     background: #fff;
     color: var(--text);
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 8px;
     border-radius: 999px;
     white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    flex-shrink: 0;
     transition: all 0.15s ease;
+    letter-spacing: -0.01em;
   }
 
   .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .chip.active .chip-dot { box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85); }
 
   .chip-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    margin-right: 1px;
-    box-shadow: 0 0 0 1.5px #fff inset;
+    flex-shrink: 0;
   }
 
-  .main { flex: 1; position: relative; overflow: hidden; }
-
-  #map { width: 100%; height: 100%; z-index: 1; }
-
-  .pin-wrap { background: transparent; border: 0; }
-
-  .pin-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px 7px;
-    border-radius: 999px;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
-    border: 2px solid #fff;
-    transform: translate(-50%, -50%);
-    transition: transform 0.15s ease;
-    line-height: 1.15;
-  }
-
-  .pin-dot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 11px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-    border: 2px solid #fff;
-    transform: translate(-50%, -50%);
-    transition: transform 0.15s ease;
-  }
-
-  .pin-pill.selected, .pin-dot.selected {
-    transform: translate(-50%, -50%) scale(1.14);
-    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.35);
-    z-index: 999;
-  }
-
-  .pin-lux { background: var(--lux); }
-  .pin-value { background: var(--value); }
-  .pin-layover { background: var(--layover); }
-  .pin-home { background: var(--home); }
-
-  .sheet {
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    max-width: 540px;
-    margin: 0 auto;
-    background: var(--card);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.22);
-    border: 1px solid var(--border);
-    padding: 14px 15px 14px;
-    z-index: 900;
-    max-height: calc(100% - 20px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    transform: translateY(120%);
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .sheet.open { transform: translateY(0); }
+  .chips-row2 .chip { font-size: 11.5px; padding: 4px 8px; color: var(--muted); }
+  .chips-row2 .chip.active { color: #fff; }
 
   .cafe-banner {
     display: flex;
     align-items: center;
     gap: 8px;
     max-width: 560px;
-    margin-top: 8px;
-    padding: 6px 8px 6px 11px;
-    border-radius: 11px;
+    margin-top: 7px;
+    padding: 5px 7px 5px 10px;
+    border-radius: 10px;
     background: var(--teal-soft);
     border: 1px solid #CFE9E7;
     color: var(--teal-dark);
     text-decoration: none;
-    font-size: 11.8px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -254,9 +196,9 @@
     gap: 2px;
     background: var(--teal);
     color: #fff;
-    font-size: 10.8px;
+    font-size: 10.5px;
     font-weight: 800;
-    padding: 4px 9px;
+    padding: 4px 8px;
     border-radius: 999px;
     white-space: nowrap;
   }
@@ -298,6 +240,106 @@
   .cafe-cta-btn:active { background: var(--teal-dark); }
   .cafe-cta-btn .cafe-cta-arrow { font-size: 12px; opacity: 0.85; }
 
+  .main { flex: 1; position: relative; overflow: hidden; }
+
+  #map { width: 100%; height: 100%; z-index: 1; }
+
+  .pin-wrap { background: transparent; border: 0; }
+  .pin-anchor { width: 0; height: 0; }
+
+  /* 순위 핀 공통 색 */
+  .pin-top10 { --pin-bg: var(--top10); --pin-ink: var(--top10-ink); --pin-num-ink: #C62828; }
+  .pin-mid10 { --pin-bg: var(--mid10); --pin-ink: var(--mid10-ink); --pin-num-ink: #B45309; }
+  .pin-rest15 { --pin-bg: var(--rest15); --pin-ink: var(--rest15-ink); --pin-num-ink: #15803D; }
+  .pin-home { --pin-bg: #0F2A47; --pin-ink: #fff; --pin-num-ink: #0F2A47; }
+
+  .pin-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--pin-bg);
+    color: var(--pin-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    letter-spacing: -0.03em;
+  }
+
+  .pin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 2px 2px;
+    border-radius: 999px;
+    background: var(--pin-bg);
+    color: var(--pin-ink);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+    border: 2px solid #fff;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .pin-pill.pin-home {
+    padding: 3px 9px 3px 4px;
+    font-size: 11px;
+    background: var(--pin-bg);
+  }
+
+  .pin-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pin-num-ink);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+
+  .pin-pill.selected, .pin-dot.selected {
+    transform: translate(-50%, -50%) scale(1.16);
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.55), 0 5px 16px rgba(0, 0, 0, 0.35);
+    z-index: 999;
+  }
+
+  .sheet {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.22);
+    border: 1px solid var(--border);
+    padding: 14px 15px 14px;
+    z-index: 900;
+    max-height: calc(100% - 20px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(120%);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet.open { transform: translateY(0); }
+
   .sheet-head {
     display: flex;
     justify-content: space-between;
@@ -305,14 +347,67 @@
     gap: 10px;
   }
 
-  .sheet-cat {
-    display: inline-block;
+  .sheet-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 36px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: var(--pin-bg);
+    color: var(--pin-ink);
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.14);
+  }
+
+  .rank-badge.badge-top10 { --pin-bg: var(--top10); --pin-ink: var(--top10-ink); }
+  .rank-badge.badge-mid10 { --pin-bg: var(--mid10); --pin-ink: var(--mid10-ink); }
+  .rank-badge.badge-rest15 { --pin-bg: var(--rest15); --pin-ink: var(--rest15-ink); }
+  .rank-badge.badge-home { --pin-bg: #0F2A47; --pin-ink: #fff; }
+
+  .tier-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 7px;
     font-size: 11px;
     font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
+    color: #334155;
+    background: #EEF2F6;
+    white-space: nowrap;
+  }
+
+  .tier-tag i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pin-bg);
+    display: inline-block;
+  }
+
+  .sheet-cat {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 8px;
+    border-radius: 7px;
     color: #fff;
-    margin-bottom: 4px;
   }
 
   .sheet-title {
@@ -357,6 +452,7 @@
   .rating { font-weight: 700; color: #D97706; }
   .price { font-weight: 800; color: var(--teal-dark); }
   .drive { color: var(--muted); font-weight: 600; }
+  .rank-note { color: var(--muted); font-weight: 700; }
 
   .menus { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 
@@ -425,10 +521,31 @@
 
   .list-note {
     max-width: 680px;
-    margin: 0 auto 2px;
+    margin: 0 auto 8px;
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--muted);
+  }
+
+  .list-note b { color: var(--text); }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .legend-row span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .legend-row i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
   }
 
   .place-card {
@@ -456,7 +573,50 @@
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
   }
+
+  .map-legend {
+    position: absolute;
+    left: 8px;
+    bottom: 12px;
+    z-index: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    box-shadow: 0 3px 10px rgba(16, 24, 40, 0.12);
+  }
+
+  .map-legend button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .map-legend button i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .map-legend button.on { color: #0F172A; }
 
   .map-hint {
     position: absolute;
@@ -465,9 +625,9 @@
     transform: translateX(-50%);
     background: rgba(24, 34, 43, 0.82);
     color: #fff;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: 999px;
     z-index: 700;
     pointer-events: none;
@@ -487,18 +647,23 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-title">🏖️ 세부 막탄 리조트 위치 맵</div>
-        <div class="brand-sub">오라홀릭 게스트하우스 추천 · 대형·가성비·0.5박 한눈에</div>
+        <div class="brand-sub">오라홀릭 추천 · 금액 높은 순 1~35위 · 핀 색 = 가격대</div>
       </div>
       <div class="view-toggle" role="tablist" aria-label="보기 전환">
         <button type="button" class="view-btn active" id="btnMapView">지도</button>
         <button type="button" class="view-btn" id="btnListView">목록</button>
       </div>
     </div>
-    <div class="chips" id="chips">
-      <button type="button" class="chip active" data-cat="all">전체 35</button>
-      <button type="button" class="chip" data-cat="lux"><span class="chip-dot" style="background:#1E3A8A"></span>🏖️ 대형·럭셔리</button>
-      <button type="button" class="chip" data-cat="value"><span class="chip-dot" style="background:#059669"></span>🌴 가성비·현지식</button>
-      <button type="button" class="chip" data-cat="layover"><span class="chip-dot" style="background:#0284C7"></span>✈️ 0.5박·공항근처</button>
+    <div class="chips" id="chips" role="group" aria-label="가격 구간 필터">
+      <button type="button" class="chip active" data-filter="all">전체 35</button>
+      <button type="button" class="chip" data-filter="tier:top10"><span class="chip-dot" style="background:#E53935"></span>1~10위 고가</button>
+      <button type="button" class="chip" data-filter="tier:mid10"><span class="chip-dot" style="background:#F59E0B"></span>11~20위 중가</button>
+      <button type="button" class="chip" data-filter="tier:rest15"><span class="chip-dot" style="background:#16A34A"></span>21~35위 실속</button>
+    </div>
+    <div class="chips chips-row2" id="chipsCat" role="group" aria-label="숙소 종류 필터">
+      <button type="button" class="chip" data-filter="cat:lux">🏖️ 대형·럭셔리</button>
+      <button type="button" class="chip" data-filter="cat:value">🌴 가성비·현지식</button>
+      <button type="button" class="chip" data-filter="cat:layover">✈️ 0.5박·공항근처</button>
     </div>
     <a class="cafe-banner" href="https://cafe.naver.com/oraholic" target="_blank" rel="noopener noreferrer">
       <span class="cafe-banner-text">☕ 세부 리조트 요금·후기 총정리 · 오라홀릭 카페</span>
@@ -508,12 +673,17 @@
 
   <main class="main">
     <div id="map"></div>
-    <div class="map-hint" id="mapHint">핀을 누르면 요금·길찾기가 열려요</div>
+    <div class="map-hint" id="mapHint">숫자는 금액 순위 · 핀을 눌러 요금 확인</div>
+    <div class="map-legend" id="mapLegend" aria-label="가격 구간 범례">
+      <button type="button" data-filter="tier:top10"><i style="background:#E53935"></i>1~10위 고가</button>
+      <button type="button" data-filter="tier:mid10"><i style="background:#F59E0B"></i>11~20위 중가</button>
+      <button type="button" data-filter="tier:rest15"><i style="background:#16A34A"></i>21~35위 실속</button>
+    </div>'
 
     <section class="sheet" id="sheet" aria-live="polite"></section>
 
     <section class="list-view" id="listView">
-      <p class="list-note">🏡 기준점은 오라홀릭 게스트하우스(베이스워터 빌리지)입니다. 금액은 2026년 12월 성수기 구글 최저가 기준의 대략치이며 시즌·객실에 따라 달라집니다.</p>
+      <p class="list-note" id="listNote"></p>
       <div class="list-grid" id="listGrid"></div>
     </section>
   </main>
@@ -544,6 +714,12 @@ const CATEGORIES = {
   }
 };
 
+const TIERS = {
+  "top10":  { label: "1~10위 고가",  short: "1~10위",  color: "#E53935" },
+  "mid10":  { label: "11~20위 중가", short: "11~20위", color: "#F59E0B" },
+  "rest15": { label: "21~35위 실속", short: "21~35위", color: "#16A34A" }
+};
+
 const PLACES = [
   {
     "id": "oraholic-base",
@@ -567,6 +743,8 @@ const PLACES = [
   },
   {
     "id": "shangrila",
+    "rank": 1,
+    "tier": "top10",
     "cat": "lux",
     "ko": "샹그릴라 막탄",
     "en": "Shangri-La Mactan, Cebu",
@@ -577,6 +755,9 @@ const PLACES = [
     "rating": 4.6,
     "reviews": 12248,
     "price": "1박 약 35~60만 원대",
+    "priceMin": 35,
+    "priceMax": 60,
+    "halfNight": false,
     "drive": 20,
     "tags": [
       "전용비치",
@@ -588,51 +769,9 @@ const PLACES = [
     "featured": true
   },
   {
-    "id": "jpark",
-    "cat": "lux",
-    "ko": "제이파크 아일랜드 리조트",
-    "en": "Jpark Island Resort & Waterpark",
-    "short": "제이파크",
-    "area": "마리바고 · 오라홀릭 차로 6분",
-    "lat": 10.282778,
-    "lng": 123.995585,
-    "rating": 4.4,
-    "reviews": 7317,
-    "price": "1박 약 19~30만 원대",
-    "drive": 6,
-    "tags": [
-      "워터파크",
-      "전용비치",
-      "패밀리 인기",
-      "오라홀릭 최근접"
-    ],
-    "note": "대형 워터파크와 전용 해변을 함께 갖춘 패밀리 리조트. 오라홀릭에서 차로 6분이라 아이 물놀이 숙소로 가장 가깝습니다.",
-    "featured": true
-  },
-  {
-    "id": "crimson",
-    "cat": "lux",
-    "ko": "크림슨 리조트 & 스파",
-    "en": "Crimson Resort & Spa Mactan",
-    "short": "크림슨",
-    "area": "푼타엔가뇨 · 시스케이프",
-    "lat": 10.2966371,
-    "lng": 124.0140605,
-    "rating": 4.6,
-    "reviews": 5268,
-    "price": "1박 약 20~30만 원대",
-    "drive": 16,
-    "tags": [
-      "인피니티풀",
-      "전용비치",
-      "5성",
-      "커플·신혼"
-    ],
-    "note": "인피니티풀과 넓은 전용 비치가 예쁜 리조트. 사진 찍기 좋은 풍경으로 커플·신혼 숙소로 인기가 높습니다.",
-    "featured": true
-  },
-  {
     "id": "sheraton",
+    "rank": 2,
+    "tier": "top10",
     "cat": "lux",
     "ko": "쉐라톤 세부 막탄",
     "en": "Sheraton Cebu Mactan Resort",
@@ -643,6 +782,9 @@ const PLACES = [
     "rating": 4.4,
     "reviews": 990,
     "price": "1박 약 25~40만 원대",
+    "priceMin": 25,
+    "priceMax": 40,
+    "halfNight": false,
     "drive": 25,
     "tags": [
       "신축 5성",
@@ -653,70 +795,9 @@ const PLACES = [
     "note": "푼타엔가뇨 북쪽 끝의 비교적 새 5성 리조트. 사람이 적고 조용해 느긋하게 쉬고 싶은 분께 맞습니다."
   },
   {
-    "id": "dusit",
-    "cat": "lux",
-    "ko": "두짓타니 막탄",
-    "en": "Dusit Thani Mactan Cebu",
-    "short": "두짓타니",
-    "area": "푼타엔가뇨 끝자락",
-    "lat": 10.330393,
-    "lng": 124.039316,
-    "rating": 4.4,
-    "reviews": 3998,
-    "price": "1박 약 16~26만 원대",
-    "drive": 27,
-    "tags": [
-      "전용비치",
-      "태국식 스파",
-      "오션뷰",
-      "조용함"
-    ],
-    "note": "망망한 바다가 내려다보이는 위치의 5성 리조트. 태국식 스파가 유명해 어른 중심 휴양에 좋습니다."
-  },
-  {
-    "id": "movenpick",
-    "cat": "lux",
-    "ko": "뫼벤픽 세부",
-    "en": "Mövenpick Hotel Mactan Island Cebu",
-    "short": "뫼벤픽",
-    "area": "푼타엔가뇨 · 샹그릴라 옆",
-    "lat": 10.310525,
-    "lng": 124.023404,
-    "rating": 4.4,
-    "reviews": 4322,
-    "price": "1박 약 16~27만 원대",
-    "drive": 19,
-    "tags": [
-      "전용비치",
-      "키즈 프로그램",
-      "선셋 뷰",
-      "5성"
-    ],
-    "note": "전용 해변과 아이 프로그램이 잘 갖춰진 5성 리조트. 해 질 녘 바다 전망이 좋아 가족 숙소로 무난합니다."
-  },
-  {
-    "id": "reef",
-    "cat": "lux",
-    "ko": "더 리프 아일랜드 리조트",
-    "en": "The Reef Island Resort Mactan",
-    "short": "더 리프",
-    "area": "다프다프 · 부아야",
-    "lat": 10.298762,
-    "lng": 124.015732,
-    "rating": 4.6,
-    "reviews": 1977,
-    "price": "1박 약 16~25만 원대",
-    "drive": 16,
-    "tags": [
-      "인피니티풀",
-      "전용비치",
-      "신혼·커플",
-      "감성 인테리어"
-    ],
-    "note": "하얀 인피니티풀과 바다가 이어져 보이는 감성 리조트. 규모는 크지 않지만 사진이 잘 나와 커플에게 인기입니다."
-  },
-  {
     "id": "plantation",
+    "rank": 3,
+    "tier": "top10",
     "cat": "lux",
     "ko": "플랜테이션 베이",
     "en": "Plantation Bay Resort & Spa",
@@ -727,6 +808,9 @@ const PLACES = [
     "rating": 4.4,
     "reviews": 3569,
     "price": "1박 약 20~35만 원대",
+    "priceMin": 20,
+    "priceMax": 35,
+    "halfNight": false,
     "drive": 11,
     "tags": [
       "라군 수영장",
@@ -738,7 +822,219 @@ const PLACES = [
     "featured": true
   },
   {
+    "id": "crimson",
+    "rank": 4,
+    "tier": "top10",
+    "cat": "lux",
+    "ko": "크림슨 리조트 & 스파",
+    "en": "Crimson Resort & Spa Mactan",
+    "short": "크림슨",
+    "area": "푼타엔가뇨 · 시스케이프",
+    "lat": 10.2966371,
+    "lng": 124.0140605,
+    "rating": 4.6,
+    "reviews": 5268,
+    "price": "1박 약 20~30만 원대",
+    "priceMin": 20,
+    "priceMax": 30,
+    "halfNight": false,
+    "drive": 16,
+    "tags": [
+      "인피니티풀",
+      "전용비치",
+      "5성",
+      "커플·신혼"
+    ],
+    "note": "인피니티풀과 넓은 전용 비치가 예쁜 리조트. 사진 찍기 좋은 풍경으로 커플·신혼 숙소로 인기가 높습니다.",
+    "featured": true
+  },
+  {
+    "id": "jpark",
+    "rank": 5,
+    "tier": "top10",
+    "cat": "lux",
+    "ko": "제이파크 아일랜드 리조트",
+    "en": "Jpark Island Resort & Waterpark",
+    "short": "제이파크",
+    "area": "마리바고 · 오라홀릭 차로 6분",
+    "lat": 10.282778,
+    "lng": 123.995585,
+    "rating": 4.4,
+    "reviews": 7317,
+    "price": "1박 약 19~30만 원대",
+    "priceMin": 19,
+    "priceMax": 30,
+    "halfNight": false,
+    "drive": 6,
+    "tags": [
+      "워터파크",
+      "전용비치",
+      "패밀리 인기",
+      "오라홀릭 최근접"
+    ],
+    "note": "대형 워터파크와 전용 해변을 함께 갖춘 패밀리 리조트. 오라홀릭에서 차로 6분이라 아이 물놀이 숙소로 가장 가깝습니다.",
+    "featured": true
+  },
+  {
+    "id": "movenpick",
+    "rank": 6,
+    "tier": "top10",
+    "cat": "lux",
+    "ko": "뫼벤픽 세부",
+    "en": "Mövenpick Hotel Mactan Island Cebu",
+    "short": "뫼벤픽",
+    "area": "푼타엔가뇨 · 샹그릴라 옆",
+    "lat": 10.310525,
+    "lng": 124.023404,
+    "rating": 4.4,
+    "reviews": 4322,
+    "price": "1박 약 16~27만 원대",
+    "priceMin": 16,
+    "priceMax": 27,
+    "halfNight": false,
+    "drive": 19,
+    "tags": [
+      "전용비치",
+      "키즈 프로그램",
+      "선셋 뷰",
+      "5성"
+    ],
+    "note": "전용 해변과 아이 프로그램이 잘 갖춰진 5성 리조트. 해 질 녘 바다 전망이 좋아 가족 숙소로 무난합니다."
+  },
+  {
+    "id": "dusit",
+    "rank": 7,
+    "tier": "top10",
+    "cat": "lux",
+    "ko": "두짓타니 막탄",
+    "en": "Dusit Thani Mactan Cebu",
+    "short": "두짓타니",
+    "area": "푼타엔가뇨 끝자락",
+    "lat": 10.330393,
+    "lng": 124.039316,
+    "rating": 4.4,
+    "reviews": 3998,
+    "price": "1박 약 16~26만 원대",
+    "priceMin": 16,
+    "priceMax": 26,
+    "halfNight": false,
+    "drive": 27,
+    "tags": [
+      "전용비치",
+      "태국식 스파",
+      "오션뷰",
+      "조용함"
+    ],
+    "note": "망망한 바다가 내려다보이는 위치의 5성 리조트. 태국식 스파가 유명해 어른 중심 휴양에 좋습니다."
+  },
+  {
+    "id": "reef",
+    "rank": 8,
+    "tier": "top10",
+    "cat": "lux",
+    "ko": "더 리프 아일랜드 리조트",
+    "en": "The Reef Island Resort Mactan",
+    "short": "더 리프",
+    "area": "다프다프 · 부아야",
+    "lat": 10.298762,
+    "lng": 124.015732,
+    "rating": 4.6,
+    "reviews": 1977,
+    "price": "1박 약 16~25만 원대",
+    "priceMin": 16,
+    "priceMax": 25,
+    "halfNight": false,
+    "drive": 16,
+    "tags": [
+      "인피니티풀",
+      "전용비치",
+      "신혼·커플",
+      "감성 인테리어"
+    ],
+    "note": "하얀 인피니티풀과 바다가 이어져 보이는 감성 리조트. 규모는 크지 않지만 사진이 잘 나와 커플에게 인기입니다."
+  },
+  {
+    "id": "tambuli",
+    "rank": 9,
+    "tier": "top10",
+    "cat": "value",
+    "ko": "탐불리 씨사이드 리조트",
+    "en": "Tambuli Seaside Resort & Spa",
+    "short": "탐불리",
+    "area": "부용 · 마리바고",
+    "lat": 10.289986,
+    "lng": 124.006871,
+    "rating": 4.4,
+    "reviews": 1259,
+    "price": "1박 약 14~20만 원대",
+    "priceMin": 14,
+    "priceMax": 20,
+    "halfNight": false,
+    "drive": 12,
+    "tags": [
+      "전용비치",
+      "인피니티풀",
+      "가족",
+      "콘도형 객실"
+    ],
+    "note": "넓은 전용 해변과 인피니티풀, 콘도형 객실을 갖춘 리조트. 아이와 함께 며칠 머무는 한달살기 숙소로도 좋습니다."
+  },
+  {
+    "id": "bluewater",
+    "rank": 10,
+    "tier": "top10",
+    "cat": "value",
+    "ko": "블루워터 마리바고",
+    "en": "Bluewater Maribago Beach Resort",
+    "short": "블루워터",
+    "area": "마리바고 · 부용",
+    "lat": 10.287528,
+    "lng": 124.00031,
+    "rating": 4.6,
+    "reviews": 13507,
+    "price": "1박 약 13~19만 원대",
+    "priceMin": 13,
+    "priceMax": 19,
+    "halfNight": false,
+    "drive": 9,
+    "tags": [
+      "전용비치",
+      "수영장 3개",
+      "한국인 인기",
+      "리조트 감성"
+    ],
+    "note": "리조트 감성과 가격의 균형이 좋아 한국인에게 가장 많이 알려진 곳. 전용 해변과 수영장이 넓어 가족이 편하게 머뭅니다."
+  },
+  {
+    "id": "costabella",
+    "rank": 11,
+    "tier": "mid10",
+    "cat": "value",
+    "ko": "코스타벨라 트로피컬 비치",
+    "en": "Costabella Tropical Beach Hotel",
+    "short": "코스타벨라",
+    "area": "부용 · 마리바고",
+    "lat": 10.288326,
+    "lng": 124.006129,
+    "rating": 4.3,
+    "reviews": 2923,
+    "price": "1박 약 10~16만 원대",
+    "priceMin": 10,
+    "priceMax": 16,
+    "halfNight": false,
+    "drive": 12,
+    "tags": [
+      "전용비치",
+      "수영장 2개",
+      "열대 정원",
+      "가성비"
+    ],
+    "note": "야자수 정원과 하얀 모래 해변이 예쁜 전통 강자 리조트. 가격 대비 분위기가 좋아 사진 찍으러 오는 분도 많습니다."
+  },
+  {
     "id": "solea",
+    "rank": 12,
+    "tier": "mid10",
     "cat": "lux",
     "ko": "솔레아 막탄 리조트",
     "en": "Solea Mactan Resort & Waterpark",
@@ -749,6 +1045,9 @@ const PLACES = [
     "rating": 4.2,
     "reviews": 6163,
     "price": "1박 약 9~16만 원대",
+    "priceMin": 9,
+    "priceMax": 16,
+    "halfNight": false,
     "drive": 15,
     "tags": [
       "워터파크",
@@ -760,70 +1059,9 @@ const PLACES = [
     "featured": true
   },
   {
-    "id": "bluewater",
-    "cat": "value",
-    "ko": "블루워터 마리바고",
-    "en": "Bluewater Maribago Beach Resort",
-    "short": "블루워터",
-    "area": "마리바고 · 부용",
-    "lat": 10.287528,
-    "lng": 124.00031,
-    "rating": 4.6,
-    "reviews": 13507,
-    "price": "1박 약 13~19만 원대",
-    "drive": 9,
-    "tags": [
-      "전용비치",
-      "수영장 3개",
-      "한국인 인기",
-      "리조트 감성"
-    ],
-    "note": "리조트 감성과 가격의 균형이 좋아 한국인에게 가장 많이 알려진 곳. 전용 해변과 수영장이 넓어 가족이 편하게 머뭅니다."
-  },
-  {
-    "id": "tambuli",
-    "cat": "value",
-    "ko": "탐불리 씨사이드 리조트",
-    "en": "Tambuli Seaside Resort & Spa",
-    "short": "탐불리",
-    "area": "부용 · 마리바고",
-    "lat": 10.289986,
-    "lng": 124.006871,
-    "rating": 4.4,
-    "reviews": 1259,
-    "price": "1박 약 14~20만 원대",
-    "drive": 12,
-    "tags": [
-      "전용비치",
-      "인피니티풀",
-      "가족",
-      "콘도형 객실"
-    ],
-    "note": "넓은 전용 해변과 인피니티풀, 콘도형 객실을 갖춘 리조트. 아이와 함께 며칠 머무는 한달살기 숙소로도 좋습니다."
-  },
-  {
-    "id": "costabella",
-    "cat": "value",
-    "ko": "코스타벨라 트로피컬 비치",
-    "en": "Costabella Tropical Beach Hotel",
-    "short": "코스타벨라",
-    "area": "부용 · 마리바고",
-    "lat": 10.288326,
-    "lng": 124.006129,
-    "rating": 4.3,
-    "reviews": 2923,
-    "price": "1박 약 10~16만 원대",
-    "drive": 12,
-    "tags": [
-      "전용비치",
-      "수영장 2개",
-      "열대 정원",
-      "가성비"
-    ],
-    "note": "야자수 정원과 하얀 모래 해변이 예쁜 전통 강자 리조트. 가격 대비 분위기가 좋아 사진 찍으러 오는 분도 많습니다."
-  },
-  {
     "id": "whitesands",
+    "rank": 13,
+    "tier": "mid10",
     "cat": "value",
     "ko": "세부 화이트샌즈",
     "en": "Cebu White Sands Resort & Spa",
@@ -834,6 +1072,9 @@ const PLACES = [
     "rating": 4.1,
     "reviews": 1749,
     "price": "1박 약 9~14만 원대",
+    "priceMin": 9,
+    "priceMax": 14,
+    "halfNight": false,
     "drive": 7,
     "tags": [
       "전용비치",
@@ -844,7 +1085,35 @@ const PLACES = [
     "note": "마리바고 해변 바로 앞의 오래된 가성비 리조트. 오라홀릭에서 차로 7분이라 가볍게 하루 묵기 좋습니다."
   },
   {
+    "id": "chateau",
+    "rank": 14,
+    "tier": "mid10",
+    "cat": "value",
+    "ko": "샤토 바이 더 씨",
+    "en": "Chateau By The Sea",
+    "short": "샤토",
+    "area": "푼타엔가뇨 · 부옷",
+    "lat": 10.314965,
+    "lng": 124.026694,
+    "rating": 4.3,
+    "reviews": 640,
+    "price": "1박 약 9~14만 원대",
+    "priceMin": 9,
+    "priceMax": 14,
+    "halfNight": false,
+    "drive": 20,
+    "tags": [
+      "부티크 리조트",
+      "가성비",
+      "조용함",
+      "전용비치"
+    ],
+    "note": "객실 수가 적은 부티크형 리조트. 조용하고 깔끔해 대형 리조트가 부담스러울 때 좋은 대안입니다."
+  },
+  {
     "id": "m1521",
+    "rank": 15,
+    "tier": "mid10",
     "cat": "value",
     "ko": "1521 막탄 리조트",
     "en": "1521 Mactan Resort",
@@ -855,6 +1124,9 @@ const PLACES = [
     "rating": 4.3,
     "reviews": 464,
     "price": "1박 약 8~13만 원대",
+    "priceMin": 8,
+    "priceMax": 13,
+    "halfNight": false,
     "drive": 10,
     "tags": [
       "전용비치",
@@ -866,6 +1138,8 @@ const PLACES = [
   },
   {
     "id": "be",
+    "rank": 16,
+    "tier": "mid10",
     "cat": "value",
     "ko": "비 리조트 막탄",
     "en": "Be Resort Mactan",
@@ -876,6 +1150,9 @@ const PLACES = [
     "rating": 4.1,
     "reviews": 1862,
     "price": "1박 약 8~13만 원대",
+    "priceMin": 8,
+    "priceMax": 13,
+    "halfNight": false,
     "drive": 20,
     "tags": [
       "전용비치",
@@ -887,6 +1164,8 @@ const PLACES = [
   },
   {
     "id": "palmbeach",
+    "rank": 17,
+    "tier": "mid10",
     "cat": "value",
     "ko": "팜비치 리조트 & 스파",
     "en": "Palmbeach Resort & Spa",
@@ -897,6 +1176,9 @@ const PLACES = [
     "rating": 3.9,
     "reviews": 552,
     "price": "1박 약 7~11만 원대",
+    "priceMin": 7,
+    "priceMax": 11,
+    "halfNight": false,
     "drive": 20,
     "tags": [
       "가성비",
@@ -907,7 +1189,61 @@ const PLACES = [
     "note": "푼타엔가뇨의 조용한 가성비 리조트. 시설은 오래됐지만 가격이 낮아 예산을 아끼며 해변을 쓰고 싶을 때 맞습니다."
   },
   {
+    "id": "pacific",
+    "rank": 18,
+    "tier": "mid10",
+    "cat": "value",
+    "ko": "퍼시픽 세부 리조트",
+    "en": "Pacific Cebu Resort",
+    "short": "퍼시픽",
+    "area": "라푸라푸시 남쪽 · 힐루퉁안 해협",
+    "lat": 10.2556673,
+    "lng": 123.9729694,
+    "rating": 3.8,
+    "reviews": 2029,
+    "price": "1박 약 7~11만 원대",
+    "priceMin": 7,
+    "priceMax": 11,
+    "halfNight": false,
+    "drive": 12,
+    "tags": [
+      "대형 정원",
+      "전용비치",
+      "가성비",
+      "조용함"
+    ],
+    "note": "7헥타르 정원을 가진 대형 가성비 리조트. 다만 시설이 오래돼 사진보다 실제 상태가 다를 수 있습니다."
+  },
+  {
+    "id": "vistamar",
+    "rank": 19,
+    "tier": "mid10",
+    "cat": "value",
+    "ko": "비스타 마르 비치 리조트",
+    "en": "Vista Mar Beach Resort & Country Club",
+    "short": "비스타마르",
+    "area": "다프다프 · 앙가실",
+    "lat": 10.299873,
+    "lng": 124.016136,
+    "rating": 3.9,
+    "reviews": 674,
+    "price": "1박 약 7~11만 원대",
+    "priceMin": 7,
+    "priceMax": 11,
+    "halfNight": false,
+    "drive": 16,
+    "tags": [
+      "전용비치",
+      "가성비",
+      "골프·컨트리클럽",
+      "현지인 인기"
+    ],
+    "note": "골프장과 전용 해변을 함께 갖춘 막탄의 오래된 가성비 리조트. 시설은 노후했지만 가격 대비 해변과 수영장을 쓰기 좋습니다."
+  },
+  {
     "id": "coralpoint",
+    "rank": 20,
+    "tier": "mid10",
     "cat": "value",
     "ko": "코랄 포인트 가든 리조트",
     "en": "Coral Point Gardens Resort",
@@ -918,6 +1254,9 @@ const PLACES = [
     "rating": 4.3,
     "reviews": 109,
     "price": "1박 약 6~10만 원대",
+    "priceMin": 6,
+    "priceMax": 10,
+    "halfNight": false,
     "drive": 26,
     "tags": [
       "조용한 정원",
@@ -929,6 +1268,8 @@ const PLACES = [
   },
   {
     "id": "egi",
+    "rank": 21,
+    "tier": "rest15",
     "cat": "value",
     "ko": "EGI 리조트 & 호텔",
     "en": "EGI Resort and Hotel",
@@ -939,6 +1280,9 @@ const PLACES = [
     "rating": 3.6,
     "reviews": 919,
     "price": "1박 약 5~9만 원대",
+    "priceMin": 5,
+    "priceMax": 9,
+    "halfNight": false,
     "drive": 6,
     "tags": [
       "가성비",
@@ -949,91 +1293,9 @@ const PLACES = [
     "note": "오라홀릭과 가까운 현지형 리조트. 시설은 오래됐지만 해변과 수영장을 낮은 가격에 쓸 수 있습니다."
   },
   {
-    "id": "pacific",
-    "cat": "value",
-    "ko": "퍼시픽 세부 리조트",
-    "en": "Pacific Cebu Resort",
-    "short": "퍼시픽",
-    "area": "라푸라푸시 남쪽 · 힐루퉁안 해협",
-    "lat": 10.2556673,
-    "lng": 123.9729694,
-    "rating": 3.8,
-    "reviews": 2029,
-    "price": "1박 약 7~11만 원대",
-    "drive": 12,
-    "tags": [
-      "대형 정원",
-      "전용비치",
-      "가성비",
-      "조용함"
-    ],
-    "note": "7헥타르 정원을 가진 대형 가성비 리조트. 다만 시설이 오래돼 사진보다 실제 상태가 다를 수 있습니다."
-  },
-  {
-    "id": "cube9",
-    "cat": "value",
-    "ko": "큐브나인 리조트 & 스파",
-    "en": "Cube9 Resort & Spa",
-    "short": "큐브나인",
-    "area": "아구스 · 하드산 코브",
-    "lat": 10.27861,
-    "lng": 123.991875,
-    "rating": 4.4,
-    "reviews": 128,
-    "price": "1박 약 5~8만 원대",
-    "drive": 7,
-    "tags": [
-      "오라홀릭 근처",
-      "조용함",
-      "가성비",
-      "스파"
-    ],
-    "note": "오라홀릭에서 차로 7분, 작고 조용한 리조트. 객실이 깔끔하고 스파가 있어 가까운 곳에서 하루 쉬기 좋습니다."
-  },
-  {
-    "id": "karancho",
-    "cat": "value",
-    "ko": "카란초 비치하우스",
-    "en": "Karancho Beach House",
-    "short": "카란초",
-    "area": "마리바고 해변",
-    "lat": 10.286228,
-    "lng": 123.998147,
-    "rating": 3.6,
-    "reviews": 906,
-    "price": "1박 약 5~8만 원대",
-    "drive": 7,
-    "tags": [
-      "현지식",
-      "가성비",
-      "해변",
-      "캐주얼"
-    ],
-    "note": "현지인들이 많이 찾는 캐주얼 비치하우스. 시설은 단순하지만 바다 바로 앞에서 가장 저렴하게 묵을 수 있는 곳 중 하나입니다."
-  },
-  {
-    "id": "vistamar",
-    "cat": "value",
-    "ko": "비스타 마르 비치 리조트",
-    "en": "Vista Mar Beach Resort & Country Club",
-    "short": "비스타마르",
-    "area": "다프다프 · 앙가실",
-    "lat": 10.299873,
-    "lng": 124.016136,
-    "rating": 3.9,
-    "reviews": 674,
-    "price": "1박 약 7~11만 원대",
-    "drive": 16,
-    "tags": [
-      "전용비치",
-      "가성비",
-      "골프·컨트리클럽",
-      "현지인 인기"
-    ],
-    "note": "골프장과 전용 해변을 함께 갖춘 막탄의 오래된 가성비 리조트. 시설은 노후했지만 가격 대비 해변과 수영장을 쓰기 좋습니다."
-  },
-  {
     "id": "arterra",
+    "rank": 22,
+    "tier": "rest15",
     "cat": "value",
     "ko": "아르테라 호텔 & 리조트",
     "en": "Arterra Hotel and Resort",
@@ -1044,6 +1306,9 @@ const PLACES = [
     "rating": 3.9,
     "reviews": 883,
     "price": "1박 약 5~9만 원대",
+    "priceMin": 5,
+    "priceMax": 9,
+    "halfNight": false,
     "drive": 30,
     "tags": [
       "가성비",
@@ -1054,112 +1319,9 @@ const PLACES = [
     "note": "푼타엔가뇨 북쪽 끝의 조용한 가성비 리조트. 오라홀릭에서는 조금 멀지만 사람이 적고 가격이 낮아 한적한 휴식에 좋습니다."
   },
   {
-    "id": "chateau",
-    "cat": "value",
-    "ko": "샤토 바이 더 씨",
-    "en": "Chateau By The Sea",
-    "short": "샤토",
-    "area": "푼타엔가뇨 · 부옷",
-    "lat": 10.314965,
-    "lng": 124.026694,
-    "rating": 4.3,
-    "reviews": 640,
-    "price": "1박 약 9~14만 원대",
-    "drive": 20,
-    "tags": [
-      "부티크 리조트",
-      "가성비",
-      "조용함",
-      "전용비치"
-    ],
-    "note": "객실 수가 적은 부티크형 리조트. 조용하고 깔끔해 대형 리조트가 부담스러울 때 좋은 대안입니다."
-  },
-  {
-    "id": "eloisa",
-    "cat": "value",
-    "ko": "엘로이사 로열 스위트",
-    "en": "Eloisa Royal Suites",
-    "short": "엘로이사",
-    "area": "바삭 · 공항 차로 5분",
-    "lat": 10.302496,
-    "lng": 123.960859,
-    "rating": 4.1,
-    "reviews": 838,
-    "price": "1박 약 4~7만 원대",
-    "drive": 14,
-    "tags": [
-      "가성비",
-      "수영장",
-      "조식",
-      "공항 근처"
-    ],
-    "note": "공항 가까운 실속형 호텔. 야외 수영장과 조식이 있어 0.5박이나 1박 가성비 숙소로 무난합니다."
-  },
-  {
-    "id": "golden",
-    "cat": "value",
-    "ko": "막탄 그랜드 골든 호텔",
-    "en": "Mactan Grand Golden Hotel",
-    "short": "골든",
-    "area": "비스타벨라 · 오라홀릭 차로 10분",
-    "lat": 10.29128,
-    "lng": 123.972168,
-    "rating": 4.5,
-    "reviews": 320,
-    "price": "1박 약 4~6만 원대",
-    "drive": 10,
-    "tags": [
-      "가성비",
-      "깔끔한 객실",
-      "조용함",
-      "오라홀릭 근처"
-    ],
-    "note": "평점 4.5의 작은 가성비 호텔. 오라홀릭에서 차로 10분이라 오라홀릭이 만실일 때 가장 먼저 권하는 대안입니다."
-  },
-  {
-    "id": "savoy",
-    "cat": "layover",
-    "ko": "사보이 호텔 막탄 뉴타운",
-    "en": "Savoy Hotel Mactan Newtown",
-    "short": "사보이",
-    "area": "막탄 뉴타운 · 공항 차로 15분",
-    "lat": 10.306697,
-    "lng": 124.015731,
-    "rating": 3.7,
-    "reviews": 1684,
-    "price": "0.5박 약 4~6만 원대",
-    "drive": 18,
-    "tags": [
-      "막탄 뉴타운",
-      "공항 15분",
-      "수영장",
-      "0.5박 인기"
-    ],
-    "note": "뉴타운 안에 있어 식당·마트·해변이 도보권인 호텔. 늦은 도착이나 출국 전 반나절 숙소로 많이 씁니다."
-  },
-  {
-    "id": "belmont",
-    "cat": "layover",
-    "ko": "벨몬트 호텔 막탄",
-    "en": "Belmont Hotel Mactan",
-    "short": "벨몬트",
-    "area": "막탄 뉴타운 · 공항 차로 15분",
-    "lat": 10.30631,
-    "lng": 124.01607,
-    "rating": 4.0,
-    "reviews": 668,
-    "price": "0.5박 약 4~6만 원대",
-    "drive": 18,
-    "tags": [
-      "막탄 뉴타운",
-      "공항 15분",
-      "조식",
-      "깔끔한 객실"
-    ],
-    "note": "사보이 옆의 깔끔한 비즈니스형 호텔. 뉴타운 시설을 함께 쓰기 좋아 짧은 일정에 편합니다."
-  },
-  {
     "id": "waterfront",
+    "rank": 23,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "워터프론트 공항 호텔 & 카지노",
     "en": "Waterfront Airport Hotel & Casino Mactan",
@@ -1170,6 +1332,9 @@ const PLACES = [
     "rating": 4.0,
     "reviews": 2652,
     "price": "0.5박 약 5~8만 원대",
+    "priceMin": 5,
+    "priceMax": 8,
+    "halfNight": true,
     "drive": 24,
     "tags": [
       "공항 도보",
@@ -1181,7 +1346,165 @@ const PLACES = [
     "featured": true
   },
   {
+    "id": "cube9",
+    "rank": 24,
+    "tier": "rest15",
+    "cat": "value",
+    "ko": "큐브나인 리조트 & 스파",
+    "en": "Cube9 Resort & Spa",
+    "short": "큐브나인",
+    "area": "아구스 · 하드산 코브",
+    "lat": 10.27861,
+    "lng": 123.991875,
+    "rating": 4.4,
+    "reviews": 128,
+    "price": "1박 약 5~8만 원대",
+    "priceMin": 5,
+    "priceMax": 8,
+    "halfNight": false,
+    "drive": 7,
+    "tags": [
+      "오라홀릭 근처",
+      "조용함",
+      "가성비",
+      "스파"
+    ],
+    "note": "오라홀릭에서 차로 7분, 작고 조용한 리조트. 객실이 깔끔하고 스파가 있어 가까운 곳에서 하루 쉬기 좋습니다."
+  },
+  {
+    "id": "karancho",
+    "rank": 25,
+    "tier": "rest15",
+    "cat": "value",
+    "ko": "카란초 비치하우스",
+    "en": "Karancho Beach House",
+    "short": "카란초",
+    "area": "마리바고 해변",
+    "lat": 10.286228,
+    "lng": 123.998147,
+    "rating": 3.6,
+    "reviews": 906,
+    "price": "1박 약 5~8만 원대",
+    "priceMin": 5,
+    "priceMax": 8,
+    "halfNight": false,
+    "drive": 7,
+    "tags": [
+      "현지식",
+      "가성비",
+      "해변",
+      "캐주얼"
+    ],
+    "note": "현지인들이 많이 찾는 캐주얼 비치하우스. 시설은 단순하지만 바다 바로 앞에서 가장 저렴하게 묵을 수 있는 곳 중 하나입니다."
+  },
+  {
+    "id": "eloisa",
+    "rank": 26,
+    "tier": "rest15",
+    "cat": "value",
+    "ko": "엘로이사 로열 스위트",
+    "en": "Eloisa Royal Suites",
+    "short": "엘로이사",
+    "area": "바삭 · 공항 차로 5분",
+    "lat": 10.302496,
+    "lng": 123.960859,
+    "rating": 4.1,
+    "reviews": 838,
+    "price": "1박 약 4~7만 원대",
+    "priceMin": 4,
+    "priceMax": 7,
+    "halfNight": false,
+    "drive": 14,
+    "tags": [
+      "가성비",
+      "수영장",
+      "조식",
+      "공항 근처"
+    ],
+    "note": "공항 가까운 실속형 호텔. 야외 수영장과 조식이 있어 0.5박이나 1박 가성비 숙소로 무난합니다."
+  },
+  {
+    "id": "golden",
+    "rank": 27,
+    "tier": "rest15",
+    "cat": "value",
+    "ko": "막탄 그랜드 골든 호텔",
+    "en": "Mactan Grand Golden Hotel",
+    "short": "골든",
+    "area": "비스타벨라 · 오라홀릭 차로 10분",
+    "lat": 10.29128,
+    "lng": 123.972168,
+    "rating": 4.5,
+    "reviews": 320,
+    "price": "1박 약 4~6만 원대",
+    "priceMin": 4,
+    "priceMax": 6,
+    "halfNight": false,
+    "drive": 10,
+    "tags": [
+      "가성비",
+      "깔끔한 객실",
+      "조용함",
+      "오라홀릭 근처"
+    ],
+    "note": "평점 4.5의 작은 가성비 호텔. 오라홀릭에서 차로 10분이라 오라홀릭이 만실일 때 가장 먼저 권하는 대안입니다."
+  },
+  {
+    "id": "savoy",
+    "rank": 28,
+    "tier": "rest15",
+    "cat": "layover",
+    "ko": "사보이 호텔 막탄 뉴타운",
+    "en": "Savoy Hotel Mactan Newtown",
+    "short": "사보이",
+    "area": "막탄 뉴타운 · 공항 차로 15분",
+    "lat": 10.306697,
+    "lng": 124.015731,
+    "rating": 3.7,
+    "reviews": 1684,
+    "price": "0.5박 약 4~6만 원대",
+    "priceMin": 4,
+    "priceMax": 6,
+    "halfNight": true,
+    "drive": 18,
+    "tags": [
+      "막탄 뉴타운",
+      "공항 15분",
+      "수영장",
+      "0.5박 인기"
+    ],
+    "note": "뉴타운 안에 있어 식당·마트·해변이 도보권인 호텔. 늦은 도착이나 출국 전 반나절 숙소로 많이 씁니다."
+  },
+  {
+    "id": "belmont",
+    "rank": 29,
+    "tier": "rest15",
+    "cat": "layover",
+    "ko": "벨몬트 호텔 막탄",
+    "en": "Belmont Hotel Mactan",
+    "short": "벨몬트",
+    "area": "막탄 뉴타운 · 공항 차로 15분",
+    "lat": 10.30631,
+    "lng": 124.01607,
+    "rating": 4.0,
+    "reviews": 668,
+    "price": "0.5박 약 4~6만 원대",
+    "priceMin": 4,
+    "priceMax": 6,
+    "halfNight": true,
+    "drive": 18,
+    "tags": [
+      "막탄 뉴타운",
+      "공항 15분",
+      "조식",
+      "깔끔한 객실"
+    ],
+    "note": "사보이 옆의 깔끔한 비즈니스형 호텔. 뉴타운 시설을 함께 쓰기 좋아 짧은 일정에 편합니다."
+  },
+  {
     "id": "goldberry",
+    "rank": 30,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "골드베리 스위트 & 호텔",
     "en": "Goldberry Suites & Hotel Mactan",
@@ -1192,6 +1515,9 @@ const PLACES = [
     "rating": 4.0,
     "reviews": 811,
     "price": "0.5박 약 3~5만 원대",
+    "priceMin": 3,
+    "priceMax": 5,
+    "halfNight": true,
     "drive": 20,
     "tags": [
       "공항 5분",
@@ -1202,7 +1528,35 @@ const PLACES = [
     "note": "공항에서 차로 5분 거리의 실속형 호텔. 깔끔한 객실과 조식으로 0.5박 이용이 많습니다."
   },
   {
+    "id": "appleton",
+    "rank": 31,
+    "tier": "rest15",
+    "cat": "layover",
+    "ko": "애플턴 부티크 호텔",
+    "en": "Appleton Boutique Hotel Cebu",
+    "short": "애플턴",
+    "area": "바삭 · 공항 차로 5분",
+    "lat": 10.300395,
+    "lng": 123.962185,
+    "rating": 3.9,
+    "reviews": 848,
+    "price": "0.5박 약 3~5만 원대",
+    "priceMin": 3,
+    "priceMax": 5,
+    "halfNight": true,
+    "drive": 15,
+    "tags": [
+      "0.5박",
+      "수영장",
+      "가성비",
+      "공항 근처"
+    ],
+    "note": "공항 가까운 3성급 부티크 호텔. 수영장이 있어 짧게 묵어도 한 번 쉬어가기 좋습니다."
+  },
+  {
     "id": "travelbee",
+    "rank": 32,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "트래블비 에어포트 인",
     "en": "Travelbee Airport Inn",
@@ -1213,6 +1567,9 @@ const PLACES = [
     "rating": 4.1,
     "reviews": 340,
     "price": "0.5박 약 2~4만 원대",
+    "priceMin": 2,
+    "priceMax": 4,
+    "halfNight": true,
     "drive": 20,
     "tags": [
       "초가성비",
@@ -1224,6 +1581,8 @@ const PLACES = [
   },
   {
     "id": "centro",
+    "rank": 33,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "센트로 막탄 스위트",
     "en": "Centro Mactan Suites",
@@ -1234,6 +1593,9 @@ const PLACES = [
     "rating": 4.3,
     "reviews": 212,
     "price": "0.5박 약 2~4만 원대",
+    "priceMin": 2,
+    "priceMax": 4,
+    "halfNight": true,
     "drive": 8,
     "tags": [
       "가성비",
@@ -1245,6 +1607,8 @@ const PLACES = [
   },
   {
     "id": "vivien",
+    "rank": 34,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "비비안 호텔",
     "en": "Vivien's Hotel",
@@ -1255,6 +1619,9 @@ const PLACES = [
     "rating": 4.2,
     "reviews": 497,
     "price": "0.5박 약 2~4만 원대",
+    "priceMin": 2,
+    "priceMax": 4,
+    "halfNight": true,
     "drive": 12,
     "tags": [
       "0.5박 인기",
@@ -1266,6 +1633,8 @@ const PLACES = [
   },
   {
     "id": "felicity",
+    "rank": 35,
+    "tier": "rest15",
     "cat": "layover",
     "ko": "펠리시티 아일랜드 호텔",
     "en": "Felicity Island Hotel",
@@ -1276,6 +1645,9 @@ const PLACES = [
     "rating": 4.2,
     "reviews": 255,
     "price": "0.5박 약 2~4만 원대",
+    "priceMin": 2,
+    "priceMax": 4,
+    "halfNight": true,
     "drive": 21,
     "tags": [
       "0.5박 인기",
@@ -1284,35 +1656,22 @@ const PLACES = [
       "조식"
     ],
     "note": "공항 무료 셔틀과 저렴한 가격으로 0.5박 숙소로 꾸준히 언급되는 호텔. 객실은 작지만 깔끔합니다."
-  },
-  {
-    "id": "appleton",
-    "cat": "layover",
-    "ko": "애플턴 부티크 호텔",
-    "en": "Appleton Boutique Hotel Cebu",
-    "short": "애플턴",
-    "area": "바삭 · 공항 차로 5분",
-    "lat": 10.300395,
-    "lng": 123.962185,
-    "rating": 3.9,
-    "reviews": 848,
-    "price": "0.5박 약 3~5만 원대",
-    "drive": 15,
-    "tags": [
-      "0.5박",
-      "수영장",
-      "가성비",
-      "공항 근처"
-    ],
-    "note": "공항 가까운 3성급 부티크 호텔. 수영장이 있어 짧게 묵어도 한 번 쉬어가기 좋습니다."
   }
 ];
 
 const BASE = { lat: 10.28179, lng: 123.98061 };
+const TOTAL = PLACES.filter(p => p.cat !== "home").length;
+const LABEL_ZOOM = 15.5;
+const DOT_SEP = 21;      // 순위 점 핀끼리 최소 간격(px)
+const DOT_SHIFT = 24;    // 겹칠 때 밀어내는 최대 거리(px)
+const PILL_SEP = 62;
+const PILL_SHIFT = 34;
 
-let activeCat = "all";
+let activeFilter = "all";
 let selectedId = null;
 const markers = new Map();
+let offsets = new Map();
+let labelMode = false;
 
 const map = L.map("map", {
   center: [10.2965, 124.002],
@@ -1331,33 +1690,93 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap contributors"
 }).addTo(map);
 
-function showLabels() { return map.getZoom() >= 13.4; }
+function tierClass(place) {
+  return place.cat === "home" ? "pin-home" : `pin-${place.tier}`;
+}
+
+function pinHtml(place, isSelected) {
+  const off = offsets.get(place.id) || { dx: 0, dy: 0 };
+  const shift = `transform:translate(${off.dx.toFixed(1)}px,${off.dy.toFixed(1)}px)`;
+  const sel = isSelected ? " selected" : "";
+  if (place.cat === "home") {
+    return `<div class="pin-anchor" style="${shift}"><div class="pin-pill pin-home${sel}">🏡 오라홀릭</div></div>`;
+  }
+  if (isSelected || labelMode) {
+    return `<div class="pin-anchor" style="${shift}"><div class="pin-pill ${tierClass(place)}${sel}"><span class="pin-num">${place.rank}</span>${place.short}</div></div>`;
+  }
+  return `<div class="pin-anchor" style="${shift}"><div class="pin-dot ${tierClass(place)}${sel}">${place.rank}</div></div>`;
+}
 
 function createMarkerIcon(place, isSelected) {
-  const catInfo = CATEGORIES[place.cat];
-  const withLabel = isSelected || place.cat === "home" || place.featured || showLabels();
-  const label = place.cat === "home" ? "🏡 오라홀릭" : `${catInfo.emoji} ${place.short}`;
-  const cls = `pin-${place.cat}`;
-  const html = withLabel
-    ? `<div class="pin-pill ${cls} ${isSelected ? "selected" : ""}">${label}</div>`
-    : `<div class="pin-dot ${cls} ${isSelected ? "selected" : ""}">${catInfo.emoji}</div>`;
   return L.divIcon({
     className: "pin-wrap",
     iconSize: [0, 0],
     iconAnchor: [0, 0],
-    html
+    html: pinHtml(place, isSelected)
   });
+}
+
+/* 화면에서 겹치는 순위 핀이 있으면 조금씩 밀어내 숫자가 가려지지 않게 한다 */
+function computeOffsets(places) {
+  const pts = places.map(p => {
+    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+    return { id: p.id, home: p.cat === "home", bx: pt.x, by: pt.y, x: pt.x, y: pt.y };
+  });
+  const sep = labelMode ? PILL_SEP : DOT_SEP;
+  const maxShift = labelMode ? PILL_SHIFT : DOT_SHIFT;
+
+  for (let iter = 0; iter < 70; iter++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= sep) continue;
+        if (d < 0.01) { dx = Math.cos(i * 2.399) ; dy = Math.sin(i * 2.399); d = 1; }
+        const ux = dx / d, uy = dy / d;
+        const push = (sep - d) / 2;
+        if (!a.home) { a.x -= ux * push; a.y -= uy * push; }
+        if (!b.home) { b.x += ux * push; b.y += uy * push; }
+        moved = true;
+      }
+    }
+    for (const q of pts) {
+      const ox = q.x - q.bx, oy = q.y - q.by;
+      const dd = Math.sqrt(ox * ox + oy * oy);
+      if (dd > maxShift) { q.x = q.bx + (ox / dd) * maxShift; q.y = q.by + (oy / dd) * maxShift; }
+    }
+    if (!moved) break;
+  }
+
+  const out = new Map();
+  for (const q of pts) {
+    const dx = q.x - q.bx, dy = q.y - q.by;
+    out.set(q.id, { dx: Math.abs(dx) < 0.3 ? 0 : dx, dy: Math.abs(dy) < 0.3 ? 0 : dy });
+  }
+  return out;
+}
+
+function matches(place) {
+  if (place.cat === "home") return true;
+  if (activeFilter === "all") return true;
+  if (activeFilter.indexOf("tier:") === 0) return place.tier === activeFilter.slice(5);
+  if (activeFilter.indexOf("cat:") === 0) return place.cat === activeFilter.slice(4);
+  return true;
 }
 
 function renderMarkers() {
   markers.forEach(m => map.removeLayer(m));
   markers.clear();
 
-  const visible = PLACES.filter(p => p.cat === "home" || activeCat === "all" || p.cat === activeCat);
+  labelMode = map.getZoom() >= LABEL_ZOOM;
+  const visible = PLACES.filter(matches);
+  offsets = computeOffsets(visible);
+
   visible.forEach(place => {
     const marker = L.marker([place.lat, place.lng], {
       icon: createMarkerIcon(place, place.id === selectedId),
-      zIndexOffset: place.id === selectedId ? 1000 : (place.cat === "home" ? 200 : 100)
+      zIndexOffset: place.cat === "home" ? 600 : (400 - place.rank * 5)
     }).addTo(map);
 
     marker.on("click", () => selectPlace(place.id, true));
@@ -1393,26 +1812,35 @@ function selectPlace(id, panTo = false) {
     const p = PLACES.find(item => item.id === key);
     if (p) {
       m.setIcon(createMarkerIcon(p, key === id));
-      m.setZIndexOffset(key === id ? 1000 : 100);
+      m.setZIndexOffset(key === id ? 1000 : (p.cat === "home" ? 600 : (400 - p.rank * 5)));
     }
   });
 
   if (panTo) {
-    map.setView([place.lat - 0.004, place.lng], Math.max(map.getZoom(), 15), { animate: true });
+    map.setView([place.lat - 0.004, place.lng], Math.max(map.getZoom(), 15.5), { animate: true });
   }
 
   const catInfo = CATEGORIES[place.cat];
   const isHome = place.cat === "home";
+  const tier = TIERS[place.tier];
   const ratingHtml = place.rating
     ? `<span class="rating">★ ${place.rating.toFixed(1)}</span> (${place.reviews.toLocaleString()}개)`
     : `<span>오라홀릭 투숙 기준점</span>`;
   const tagsHtml = (place.tags || []).map(t => `<span class="menu-tag">${t}</span>`).join("");
 
+  const badgeHtml = isHome
+    ? `<span class="rank-badge badge-home">🏡 기준</span>`
+    : `<span class="rank-badge badge-${place.tier}">${place.rank}위</span>
+       <span class="tier-tag pin-${place.tier}"><i></i>${tier.label}</span>`;
+
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = `
     <div class="sheet-head">
       <div>
-        <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+        <div class="sheet-badges">
+          ${badgeHtml}
+          <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+        </div>
         <h2 class="sheet-title">${place.ko}</h2>
         ${place.en ? `<div class="sheet-en">${place.en}</div>` : ""}
         <div class="sheet-sub">📍 ${place.area}</div>
@@ -1423,6 +1851,7 @@ function selectPlace(id, panTo = false) {
       <div>${ratingHtml}</div>
       ${place.price ? `<div class="price">💵 ${place.price}</div>` : ""}
       ${place.drive ? `<div class="drive">🚗 오라홀릭에서 차로 ${place.drive}분</div>` : ""}
+      ${isHome ? "" : `<div class="rank-note">💰 금액 순 ${place.rank}위 / ${TOTAL}곳</div>`}
     </div>
     <div class="menus">${tagsHtml}</div>
     <p class="sheet-note">${place.note}</p>
@@ -1446,9 +1875,28 @@ function closeSheet() {
   renderMarkers();
 }
 
+function priceLabel(place) {
+  return place.halfNight ? `0.5박 ${place.priceMin}~${place.priceMax}만` : `${place.priceMin}~${place.priceMax}만`;
+}
+
 function renderList() {
   const grid = document.getElementById("listGrid");
-  const visible = PLACES.filter(p => p.cat !== "home" && (activeCat === "all" || p.cat === activeCat));
+  const note = document.getElementById("listNote");
+  const visible = PLACES.filter(p => p.cat !== "home" && matches(p));
+
+  const filterLabel = activeFilter === "all"
+    ? "전체"
+    : (activeFilter.indexOf("tier:") === 0
+        ? TIERS[activeFilter.slice(5)].label
+        : CATEGORIES[activeFilter.slice(4)].label);
+
+  note.innerHTML = `💰 <b>금액 높은 순 ${visible[0] ? visible[0].rank + "위" : ""}~${visible[visible.length - 1] ? visible[visible.length - 1].rank + "위" : ""} · ${filterLabel} ${visible.length}곳</b><br>🏡 기준점은 오라홀릭 게스트하우스(베이스워터 빌리지)입니다. 금액은 2026년 12월 성수기 구글 최저가 기준의 대략치이며 시즌·객실에 따라 달라집니다.
+    <div class="legend-row">
+      <span><i style="background:#E53935"></i>1~10위 고가</span>
+      <span><i style="background:#F59E0B"></i>11~20위 중가</span>
+      <span><i style="background:#16A34A"></i>21~35위 실속</span>
+    </div>`;
+
   grid.innerHTML = visible.map(place => {
     const catInfo = CATEGORIES[place.cat];
     const tagsHtml = (place.tags || []).map(t => `<span class="menu-tag">${t}</span>`).join("");
@@ -1456,7 +1904,10 @@ function renderList() {
       <article class="place-card">
         <div class="place-card-top">
           <div>
-            <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+            <div class="sheet-badges">
+              <span class="rank-badge badge-${place.tier}">${place.rank}위</span>
+              <span class="sheet-cat" style="background:${catInfo.color}">${catInfo.emoji} ${catInfo.label}</span>
+            </div>
             <h2 class="sheet-title">${place.ko}</h2>
             <div class="sheet-en">${place.en}</div>
             <div class="sheet-sub">📍 ${place.area}</div>
@@ -1508,20 +1959,36 @@ function switchView(mode) {
 document.getElementById("btnMapView").addEventListener("click", () => switchView("map"));
 document.getElementById("btnListView").addEventListener("click", () => switchView("list"));
 
-document.getElementById("chips").addEventListener("click", (e) => {
-  const chip = e.target.closest(".chip");
-  if (!chip) return;
-  activeCat = chip.dataset.cat;
-  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+function applyFilter(value, refit = true) {
+  if (value === "all") {
+    activeFilter = "all";
+  } else {
+    activeFilter = (activeFilter === value) ? "all" : value;
+  }
+  document.querySelectorAll(".chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.filter === activeFilter);
+  });
+  document.querySelectorAll("#mapLegend button").forEach(b => {
+    b.classList.toggle("on", b.dataset.filter === activeFilter);
+  });
   closeSheet();
   renderMarkers();
   renderList();
 
-  const visible = PLACES.filter(p => p.cat === "home" || activeCat === "all" || p.cat === activeCat);
+  if (!refit) return;
+  const visible = PLACES.filter(matches);
   if (visible.length > 0) {
     const bounds = L.latLngBounds(visible.map(p => [p.lat, p.lng]));
     map.fitBounds(bounds.pad(0.18), { maxZoom: 15 });
   }
+}
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => applyFilter(chip.dataset.filter));
+});
+
+document.querySelectorAll("#mapLegend button").forEach(btn => {
+  btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
 });
 
 map.on("zoomend", () => renderMarkers());

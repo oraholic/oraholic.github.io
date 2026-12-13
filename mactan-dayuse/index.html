@@ -1463,7 +1463,7 @@ function selectPlace(id, panTo = false) {
        <div class="menus">${tagsHtml}</div>
        <p class="sheet-note">${place.note}</p>
        <p class="sheet-foot"><b>예약</b> · ${place.reserve}</p>
-       <p class="sheet-foot">요금·포함사항·이용시간은 2025~2026년 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 꼭 확인하세요.</p>
+       <p class="sheet-foot">요금·포함사항·이용시간은 2026년 12월 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 꼭 확인하세요.</p>
        <div class="actions">
          <a class="btn btn-primary" href="${googleMapUrl(place)}" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>
          <a class="btn btn-soft" href="${dirUrl(place)}" target="_blank" rel="noopener noreferrer">🚗 길찾기</a>
@@ -1510,7 +1510,7 @@ function renderList() {
   else if (activeFilter === "walkin:1") filterLabel = "당일 워크인 OK";
 
   note.innerHTML = `🏖️ <b>오라홀릭 엄선 ${visible[0] ? visible[0].rank + "위" : ""}~${visible[visible.length - 1] ? visible[visible.length - 1].rank + "위" : ""} · ${filterLabel} ${visible.length}곳</b><br>
-  💵 금액은 2025~2026년 공식·예약처 확인 기준 대략치(1페소 ≈ 24~25원), 🚗 차로 N분은 오라홀릭 출발·교통 상황 기준의 대략치입니다. 성수기·블랙아웃 데이에 달라질 수 있어요.
+  💵 금액은 2026년 12월 공식·예약처 확인 기준 대략치(1페소 ≈ 24~25원), 🚗 차로 N분은 오라홀릭 출발·교통 상황 기준의 대략치입니다. 성수기·블랙아웃 데이에 달라질 수 있어요.
     <div class="legend-row">
       <span><i style="background:#CC3F3F"></i>고급·인기 1~5위</span>
       <span><i style="background:#157A4A"></i>가성비·현지 6~8위</span>
@@ -1551,7 +1551,7 @@ function renderList() {
       </article>
     `;
   }).join("") + `
-    <p class="list-foot">요금·포함사항·이용시간은 2025~2026년 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 확인하세요. 차로 N분은 오라홀릭 게스트하우스 출발 기준의 대략치입니다.</p>`;
+    <p class="list-foot">요금·포함사항·이용시간은 2026년 12월 확인 기준 대략치입니다. 성수기·블랙아웃 데이·리조트 정책에 따라 달라질 수 있으니 방문 전 예약처에 확인하세요. 차로 N분은 오라홀릭 게스트하우스 출발 기준의 대략치입니다.</p>`;
 
   grid.querySelectorAll("[data-pin]").forEach(btn => {
     btn.addEventListener("click", () => {

@@ -1488,6 +1488,7 @@ function switchView(mode) {
   const btnList = document.getElementById("btnListView");
   const listView = document.getElementById("listView");
   if (mode === "list") {
+    closeSheet();
     btnList.classList.add("active");
     btnMap.classList.remove("active");
     listView.classList.add("open");

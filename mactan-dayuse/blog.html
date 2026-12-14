@@ -103,11 +103,25 @@
   }
 
   /* 블로그 본문 서식 */
-  .post h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.35; margin: 0 0 18px; color: var(--ink); }
-  .post h2 { font-size: 20px; font-weight: 800; color: #004e6a; margin: 32px 0 14px; line-height: 1.45; letter-spacing: -0.02em; }
-  .post h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin: 26px 0 9px; line-height: 1.45; letter-spacing: -0.02em; }
-  .post p { margin: 0 0 11px; font-size: 16.5px; line-height: 1.9; color: var(--text); font-weight: 400; }
-  .post strong { color: var(--hl); font-weight: 800; }
+  .post h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.35; margin: 0 0 20px; color: var(--ink); }
+  .post h2 {
+    font-size: 26px; font-weight: 900; color: #004e6a;
+    margin: 44px 0 16px; line-height: 1.4; letter-spacing: -0.03em;
+    border-left: 5px solid #004e6a; padding-left: 12px;
+  }
+  .post h3 {
+    font-size: 21px; font-weight: 800; color: #0b6e6b;
+    margin: 30px 0 12px; line-height: 1.45; letter-spacing: -0.02em;
+    background-color: #e8f4f2; padding: 6px 10px; border-radius: 6px;
+  }
+  .post p { margin: 0 0 14px; font-size: 15px; line-height: 1.9; color: #222222; font-weight: 400; }
+  .post strong { font-weight: 800; }
+  .post strong.price { font-size: 19px; font-weight: 800; color: #c2412b; letter-spacing: -0.01em; }
+  .post strong.good { font-size: 16.5px; font-weight: 800; color: #0b6e6b; }
+  .post strong.warn {
+    font-size: 16.5px; font-weight: 800; color: #b3261e;
+    background-color: #fdecea; padding: 1px 4px; border-radius: 4px;
+  }
   .post a { color: #004e6a; text-decoration: underline; text-underline-offset: 2px; }
 
   .tags { margin: 18px 0 0; }
@@ -175,48 +189,48 @@
     <p>가격이 높은 대신 식사나 액티비티가 포함되어 있어서 하루에 쓰는 돈은 생각보다 차이가 작아요.</p>
 
     <h3>1위 샹그릴라 막탄 리조트</h3>
-    <p>평일 성인 <strong>₱2,000</strong>, 주말 성인 <strong>₱2,500</strong>이에요.</p>
-    <p>소아는 6세부터 12세까지 ₱1,000이고, 5세 이하는 성인 1명당 1명이 무료예요.</p>
+    <p>평일 성인 <strong class="price">₱2,000</strong>, 주말 성인 <strong class="price">₱2,500</strong>이에요.</p>
+    <p>소아는 6세부터 12세까지 ₱1,000이고, 5세 이하는 성인 1명당 1명이 <strong class="good">무료예요</strong>.</p>
     <p>이용 시간은 매일 오전 9시부터 오후 6시까지예요.</p>
-    <p>식사는 <strong>포함되지 않아서</strong> 따로 사야 해요.</p>
-    <p>예약은 <strong>24시간 전에 꼭</strong> 해야 하고, 현장에서 결제해요. 문의는 +63 32 231 0288로 하시면 돼요.</p>
+    <p>식사는 <strong class="warn">포함되지 않아서</strong> 따로 사야 해요.</p>
+    <p>예약은 <strong class="warn">24시간 전에 꼭</strong> 해야 하고, 현장에서 결제해요. 문의는 +63 32 231 0288로 하시면 돼요.</p>
     <p>막탄을 대표하는 5성 리조트로 350m 백사장과 해양보호구역 스노클링이 좋아요.</p>
     <p>오라홀릭에서 차로 20분 걸려요.</p>
 
     <h3>2위 제이파크 아일랜드 리조트</h3>
-    <p>평일과 주말 모두 성인 <strong>₱3,500</strong>이고, 소아는 7세부터 12세까지 ₱1,750이에요.</p>
-    <p>7세 미만은 보호자와 함께 오면 1명이 무료예요.</p>
+    <p>평일과 주말 모두 성인 <strong class="price">₱3,500</strong>이고, 소아는 7세부터 12세까지 ₱1,750이에요.</p>
+    <p>7세 미만은 보호자와 함께 오면 1명이 <strong class="good">무료예요</strong>.</p>
     <p>이용 시간은 오전 9시부터 오후 6시까지이고, 데이유즈 카운터는 오후 5시까지 열어요.</p>
-    <p>점심 세트나 뷔페가 <strong>포함</strong>되어 있어요.</p>
-    <p>예약 없이 <strong>워크인</strong>으로 들어갈 수 있어요.</p>
+    <p>점심 세트나 뷔페가 <strong class="good">포함</strong>되어 있어요.</p>
+    <p>예약 없이 <strong class="good">워크인</strong>으로 들어갈 수 있어요.</p>
     <p>슬라이드와 파도풀이 있는 워터파크라서 아이 만족도가 가장 높아요.</p>
     <p>오라홀릭에서 차로 6분으로 가장 가까워요.</p>
 
     <h3>3위 플랜테이션 베이 리조트</h3>
-    <p>평일과 주말 모두 성인 <strong>₱2,500</strong>이고, 소아는 0세부터 12세까지 성인 요금의 50%인 ₱1,250이에요.</p>
+    <p>평일과 주말 모두 성인 <strong class="price">₱2,500</strong>이고, 소아는 0세부터 12세까지 성인 요금의 50%인 ₱1,250이에요.</p>
     <p>20인 이상 단체는 1인 ₱2,000으로 내려가요.</p>
     <p>이용 시간은 오전 9시부터 오후 5시까지예요.</p>
-    <p>점심과 음료가 <strong>포함</strong>되고, 자전거 30분과 카약, 암벽등반까지 함께 쓸 수 있어요.</p>
-    <p>예약을 권장하지만 <strong>워크인</strong>도 가능해요. 문의는 +63 917 631 3750이에요.</p>
+    <p>점심과 음료가 <strong class="good">포함</strong>되고, 자전거 30분과 카약, 암벽등반까지 함께 쓸 수 있어요.</p>
+    <p>예약을 권장하지만 <strong class="good">워크인</strong>도 가능해요. 문의는 +63 917 631 3750이에요.</p>
     <p>바다처럼 넓은 라군이 중심이라서 물놀이를 좋아하는 아이가 특히 좋아해요.</p>
     <p>오라홀릭에서 차로 11분 걸려요.</p>
 
     <h3>4위 크림슨 리조트 앤 스파</h3>
-    <p>평일 성인 <strong>₱3,000</strong>, 주말 성인 <strong>₱3,500</strong>이고, 소아는 7세부터 11세까지 성인 요금의 50%예요.</p>
-    <p>6세 이하는 1명이 무료예요.</p>
+    <p>평일 성인 <strong class="price">₱3,000</strong>, 주말 성인 <strong class="price">₱3,500</strong>이고, 소아는 7세부터 11세까지 성인 요금의 50%예요.</p>
+    <p>6세 이하는 1명이 <strong class="good">무료예요</strong>.</p>
     <p>이용 시간은 오전 9시부터 오후 6시까지예요.</p>
-    <p>식음 크레딧이 <strong>평일 ₱2,500, 주말 ₱3,000</strong>으로 주어져서 점심과 음료를 그 안에서 해결할 수 있어요.</p>
-    <p><strong>사전 예약이 필수</strong>이고, 10인 이상은 50%를 미리 결제해야 해요. 문의는 +63 32 401 9999예요.</p>
+    <p>식음 크레딧이 <strong class="price">평일 ₱2,500, 주말 ₱3,000</strong>으로 주어져서 점심과 음료를 그 안에서 해결할 수 있어요.</p>
+    <p><strong class="warn">사전 예약이 필수</strong>이고, 10인 이상은 50%를 미리 결제해야 해요. 문의는 +63 32 401 9999예요.</p>
     <p>인피니티풀이 가장 예쁘고, 토요일 오후 3시부터 6시까지 폼파티가 열려요.</p>
     <p>오라홀릭에서 차로 16분 걸려요.</p>
 
     <h3>5위 두짓타니 막탄 세부</h3>
-    <p>평일 성인 <strong>₱2,150</strong>부터이고, 주말 성인은 <strong>₱2,850</strong>이에요.</p>
+    <p>평일 성인 <strong class="price">₱2,150</strong>부터이고, 주말 성인은 <strong class="price">₱2,850</strong>이에요.</p>
     <p>소아는 평일 6세부터 12세까지 ₱1,075, 주말 5세부터 12세까지 ₱1,425예요.</p>
-    <p>1세부터 5세까지는 무료지만 식사는 따로예요.</p>
+    <p>1세부터 5세까지는 <strong class="good">무료</strong>지만 식사는 따로예요.</p>
     <p>수영장은 오전 9시부터 오후 6시까지, 비치는 오후 5시까지예요.</p>
-    <p>요일에 따라 식사가 달라져요. 월요일과 수요일부터 금요일은 <strong>성인 크레딧 ₱1,300</strong>, 화요일은 타이 테이스팅 런치, 토요일은 <strong>인터내셔널 런치 뷔페</strong>, 일요일은 타이 패밀리 세트가 나와요.</p>
-    <p><strong>당일 워크인은 안 되고</strong> 전화로 예약해야 해요. 번호는 +63 32 888 1388이에요.</p>
+    <p>요일에 따라 식사가 달라져요. 월요일과 수요일부터 금요일은 <strong class="price">성인 크레딧 ₱1,300</strong>, 화요일은 타이 테이스팅 런치, 토요일은 <strong class="good">인터내셔널 런치 뷔페</strong>, 일요일은 타이 패밀리 세트가 나와요.</p>
+    <p><strong class="warn">당일 워크인은 안 되고</strong> 전화로 예약해야 해요. 번호는 +63 32 888 1388이에요.</p>
     <p>해질녘 인피니티풀 뷰가 좋은 대신 오라홀릭에서 차로 27분으로 가장 멀어요.</p>
 
     <h2>6위부터 8위는 가성비·현지 리조트예요</h2>
@@ -224,27 +238,27 @@
     <p>사람이 적은 평일을 고르면 훨씬 여유롭게 쓸 수 있어요.</p>
 
     <h3>6위 블루워터 마리바고</h3>
-    <p>평일 성인 <strong>₱1,800</strong>, 주말 성인 <strong>₱2,000</strong>이고, 소아는 5세부터 11세까지 성인 요금의 50%예요.</p>
-    <p>4세 이하는 무료예요.</p>
+    <p>평일 성인 <strong class="price">₱1,800</strong>, 주말 성인 <strong class="price">₱2,000</strong>이고, 소아는 5세부터 11세까지 성인 요금의 50%예요.</p>
+    <p>4세 이하는 <strong class="good">무료예요</strong>.</p>
     <p>이용 시간은 오전 9시부터 오후 5시까지이고, 나이트유즈는 오후 1시부터 9시까지예요.</p>
-    <p>점심 뷔페와 음료가 <strong>포함</strong>되어 있어요.</p>
+    <p>점심 뷔페와 음료가 <strong class="good">포함</strong>되어 있어요.</p>
     <p>예약 없이 가능하지만 주말과 연휴에는 전날 확인을 권해요. 문의는 +63 32 263 4410이에요.</p>
     <p>타월 이용료가 ₱100이고 보증금 ₱500을 따로 내야 해서 타월은 챙겨 가시는 편이 나아요.</p>
     <p>오라홀릭에서 차로 9분 걸려요.</p>
 
     <h3>7위 코스타벨라 트로피컬 비치</h3>
-    <p>평일 성인 <strong>₱1,500</strong>, 주말 성인 <strong>₱1,800</strong>이고, 소아는 5세부터 12세까지 평일 ₱900, 주말 ₱1,100이에요.</p>
+    <p>평일 성인 <strong class="price">₱1,500</strong>, 주말 성인 <strong class="price">₱1,800</strong>이고, 소아는 5세부터 12세까지 평일 ₱900, 주말 ₱1,100이에요.</p>
     <p>4세 이하는 리조트에 문의해 주세요.</p>
-    <p>이용 시간은 오전 9시부터 오후 6시까지이고, <strong>세트런치와 음료가 포함</strong>되어 있어요.</p>
+    <p>이용 시간은 오전 9시부터 오후 6시까지이고, <strong class="good">세트런치와 음료가 포함</strong>되어 있어요.</p>
     <p>예약을 권장하지만 워크인도 가능해요. 문의는 rsvn@costabellaresort.com이나 +63 32 238 2700이에요.</p>
-    <p>지금은 <strong>₱1,450 프로모</strong>가 있어요. 12월 15일까지 예약하고 2027년 11월 30일까지 쓰는 조건이에요.</p>
+    <p>지금은 <strong class="price">₱1,450 프로모</strong>가 있어요. 12월 15일까지 예약하고 2027년 11월 30일까지 쓰는 조건이에요.</p>
     <p>스페인풍이라서 사람이 적고 조용해요. 어른이 쉬기 좋아요.</p>
     <p>오라홀릭에서 차로 12분 걸려요.</p>
 
     <h3>8위 세부 화이트샌즈</h3>
-    <p>평일 성인 <strong>₱1,300</strong>, 주말 성인 <strong>₱1,500</strong>이고, 소아는 6세부터 11세까지 평일 ₱650, 주말 ₱750이에요.</p>
-    <p>5세 이하는 무료예요.</p>
-    <p>수영장은 오전 8시부터 오후 5시까지이고, 점심은 <strong>11시부터 1시 30분까지 무제한</strong>으로 나와요.</p>
+    <p>평일 성인 <strong class="price">₱1,300</strong>, 주말 성인 <strong class="price">₱1,500</strong>이고, 소아는 6세부터 11세까지 평일 ₱650, 주말 ₱750이에요.</p>
+    <p>5세 이하는 <strong class="good">무료예요</strong>.</p>
+    <p>수영장은 오전 8시부터 오후 5시까지이고, 점심은 <strong class="good">11시부터 1시 30분까지 무제한</strong>으로 나와요.</p>
     <p>예약을 권장해요. 문의는 (032) 268 9000이나 +63 919 083 0308이에요.</p>
     <p>8곳 중 가장 저렴하고 규모가 작아서 붐비지 않아요.</p>
     <p>오라홀릭에서 차로 7분 걸려요.</p>
@@ -254,9 +268,9 @@
     <p>특히 크림슨과 블루워터, 제이파크는 아동 요금이 자료마다 달라요. 외국인 요금이 따로 있는지도 함께 물어보시면 좋아요.</p>
     <p>둘째, 아이 나이 기준을 확인해 주세요.</p>
     <p>무료와 반액 기준이 리조트마다 다르고, 플랜테이션 베이는 유아도 반액이에요.</p>
-    <p>셋째, 타월과 라커 보증금은 <strong>현금으로 ₱500</strong> 정도 준비해 주세요.</p>
+    <p>셋째, 타월과 라커 보증금은 <strong class="warn">현금으로 ₱500</strong> 정도 준비해 주세요.</p>
     <p>블루워터는 타월이 유료라서 타월을 챙겨 가시는 편이 나아요.</p>
-    <p>넷째, <strong>외부 음식 반입은 대부분 금지</strong>예요.</p>
+    <p>넷째, <strong class="warn">외부 음식 반입은 대부분 금지</strong>예요.</p>
     <p>크림슨과 블루워터는 특히 엄격하니 포함된 크레딧과 뷔페로 해결해 주세요.</p>
     <p>다섯째, 귀가 차량을 미리 생각해 주세요.</p>
     <p>샹그릴라와 두짓타니는 이동이 길어서 그랩이 몰리는 시간을 피하는 게 좋아요.</p>
@@ -290,6 +304,10 @@
               "margin-top", "margin-bottom", "margin-left", "margin-right",
               "padding-top", "padding-bottom", "padding-left", "padding-right",
               "background-color", "border-radius", "text-decoration-line", "letter-spacing"];
+
+  /* 테두리·배경은 값이 있을 때만 인라인으로 옮긴다 (26px 소제목 왼쪽 선, 민트 배경 등) */
+  var SIDES = ["left", "bottom", "top", "right"];
+  var NOISE = { "none": 1, "normal": 1, "auto": 1, "transparent": 1, "rgba(0, 0, 0, 0)": 1, "0px 0px 0px 0px": 1 };
 
   var statusEl = document.getElementById("status");
   var timers = {};
@@ -329,9 +347,17 @@
       var style = "";
       KEEP.forEach(function (p) {
         var v = cs.getPropertyValue(p);
-        if (v && v !== "none" && v !== "normal" && v !== "auto") style += p + ":" + v + ";";
+        if (v && !NOISE[v]) style += p + ":" + v + ";";
       });
-      if (el.tagName === "P") style += "margin:0 0 11px;";
+      SIDES.forEach(function (side) {
+        var w = cs.getPropertyValue("border-" + side + "-width");
+        if (!w || w === "0px" || w === "0") return;
+        ["width", "style", "color"].forEach(function (k) {
+          var v = cs.getPropertyValue("border-" + side + "-" + k);
+          if (v && !NOISE[v]) style += "border-" + side + "-" + k + ":" + v + ";";
+        });
+      });
+      if (el.tagName === "P") style += "margin:0 0 14px;";
       clEls[i].setAttribute("style", style);
       if (clEls[i].tagName === "A") {
         clEls[i].setAttribute("target", "_blank");

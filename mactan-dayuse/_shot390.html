@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>390 확인용</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #frame { display: block; width: 390px; height: 6000px; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<iframe id="frame" src="./blog.html?v=shot"></iframe>
+<script>
+  var m = location.search.match(/top=(\d+)/);
+  var t = m ? parseInt(m[1], 10) : 0;
+  document.getElementById("frame").style.marginTop = (-t) + "px";
+</script>
+</body>
+</html>
